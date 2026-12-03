@@ -72,10 +72,10 @@ def card(dark: bool, mobile: bool = False) -> str:
     # ---------------- frame + chrome
     for (x, y, sx, sy) in [(24, 24, 1, 1), (W - 24, 24, -1, 1), (24, H - 24, 1, -1), (W - 24, H - 24, -1, -1)]:
         o.append(f'<path d="M{x} {y + sy * 22}V{y}H{x + sx * 22}" fill="none" stroke="{t["gold"]}" stroke-width="1.6"/>')
-    o.append(f4.text("PROFILE", 9.5, 56, 33, t["mu"], "start", 3.2))
+    o.append(f4.text("PROFILE", 10, 56, 33.4, t["mu"], "start", 3))
     date = TODAY.strftime("%Y.%m.%d  %a").upper()
-    o.append(f4.text(date, 9.5, W - 56, 33, t["mu"], "end", 2.4))
-    o.append(f'<circle class="pulse" cx="{W - 56 - f4.width(date, 9.5, 2.4) - 12}" cy="29.5" r="3" fill="#56e39a"/>')
+    o.append(f4.text(date, 10, W - 56, 33.4, t["mu"], "end", 2.2))
+    o.append(f'<circle class="pulse" cx="{W - 56 - f4.width(date, 10, 2.2) - 12}" cy="29.5" r="3" fill="#56e39a"/>')
 
     # ---------------- portrait
     ps = 236
@@ -121,9 +121,9 @@ def card(dark: bool, mobile: bool = False) -> str:
     # ---------------- numbers block
 
     def section(y: float, cn: str, en: str):
-        o.append(f'<path d="M{RX} {y - 5}l5 5l-5 5l-5 -5z" fill="{t["gold"]}"/>' + f7.text(cn, 14, RX + 14, y + 5, t["ink"], "start", 2)
-                 + f4.text(en, 8.5, RX + 14 + f7.width(cn, 14, 2) + 12, y + 4, t["mu"], "start", 2.6))
-        x0 = RX + 14 + f7.width(cn, 14, 2) + 12 + f4.width(en, 8.5, 2.6) + 14
+        o.append(f'<path d="M{RX} {y - 5}l5 5l-5 5l-5 -5z" fill="{t["gold"]}"/>' + f7.text(cn, 15, RX + 14, y + 5.4, t["ink"], "start", 2.2)
+                 + f4.text(en, 9.5, RX + 14 + f7.width(cn, 15, 2.2) + 14, y + 4.4, t["mu"], "start", 2.4))
+        x0 = RX + 14 + f7.width(cn, 15, 2.2) + 14 + f4.width(en, 9.5, 2.4) + 14
         o.append(f'<rect x="{x0:.1f}" y="{y - .5}" width="{max(0, RR - x0):.1f}" height="1" fill="url(#fade)"/>')
 
     cw_ = 176 if mobile else 232                        # stat card width
@@ -139,7 +139,7 @@ def card(dark: bool, mobile: bool = False) -> str:
                  f'<path d="M{ix} {iy - 17}l17 17l-17 17l-17 -17z" fill="{t["cyan"]}" fill-opacity=".1"/>'
                  f'<path transform="translate({ix} {iy})" d="{ICONS[ic]}" fill="none" stroke="{t["ink"]}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>')
         o.append(f7.text(f"{val:,}", 28 if mobile else 34, x + (70 if mobile else 84), y + (45 if mobile else 47), t["ink"]))
-        o.append(f4.text(en, 7.6 if mobile else 9, x + (71 if mobile else 85), y + 65, t["mu"], "start", 1.6 if mobile else 2.2))
+        o.append(f4.text(en, 8.8 if mobile else 9.8, x + (71 if mobile else 85), y + 66, t["mu"], "start", 1.1 if mobile else 2))
 
     section(y0 + 230, "LANGUAGES", "BY CODE SIZE")
     for i, (name, v) in enumerate(LANGS[:4]):
@@ -174,13 +174,14 @@ def card(dark: bool, mobile: bool = False) -> str:
             o.append(f'<path d="M{x:.1f} {y - 3}l3 3l-3 3l-3 -3z" fill="{t["bg0"]}" {line} stroke-width="1"/>')
     o.append(f'<circle cx="{xs[-1]:.1f}" cy="{ys[-1]}" r="6" fill="none" stroke="{t["cyan"]}" stroke-width="1.4"><animate attributeName="r" values="6;17" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="2s" repeatCount="indefinite"/></circle>')
     o.append(f'<g><animateMotion dur="9s" repeatCount="indefinite" path="{lit}" rotate="auto"/><path d="M8 0L-4 -4.5L-1.5 0L-4 4.5Z" fill="{t["cyan"]}"/></g>')
-    o.append(f4.text(f"{ACTIVE_DAYS} ACTIVE DAYS", 8.5, RX, y0 + 480, t["mu"], "start", 2.4) + f4.text("NOW", 8.5, xs[-1], y0 + 480, t["cyan"], "middle", 2.4))
+    o.append(f4.text(f"{ACTIVE_DAYS} ACTIVE DAYS", 9.5, RX, y0 + 481, t["mu"], "start", 2.2) + f4.text("NOW", 9.5, xs[-1], y0 + 481, t["cyan"], "middle", 2.2))
 
     style = (".tw{animation:tw 4s ease-in-out infinite}@keyframes tw{50%{opacity:.05}}"
              ".pulse{animation:pu 1.8s ease-in-out infinite}@keyframes pu{50%{opacity:.3}}"
              f".scan{{animation:sc 5.5s ease-in-out infinite}}@keyframes sc{{0%,55%{{transform:translateY(0)}}100%{{transform:translateY({ps + 120}px)}}}}"
              ".shim{animation:sh 3.2s ease-in-out infinite}@keyframes sh{0%,40%{transform:translateX(0) skewX(-24deg)}100%{transform:translateX(460px) skewX(-24deg)}}")
-    return svg(W, H, f'<g clip-path="url(#clip)">{"".join(o)}</g>', style, "".join(defs))
+    rim = f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="15.5" fill="none" {line}/>'
+    return svg(W, H, f'<g clip-path="url(#clip)">{"".join(o)}</g>{rim}', style, "".join(defs))
 
 
 def link(name: str, dark: bool, mobile: bool = False) -> str:

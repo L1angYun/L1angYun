@@ -193,7 +193,7 @@ def paint(skin: str, dark: bool, w: float, h: float, pre: str = "s", title: bool
         o.append(f'<path d="{f7.d(LOGIN, sz, w * .062, h * .4, ls=1)}" fill="{p["fg"] if dark else "#ffffff"}" opacity=".35" transform="translate(0 3)"/>' + f7.text(LOGIN, sz, w * .062, h * .4, p["ink"], "start", 1))
         wname = {"clear": "CLEAR", "cloudy": "OVERCAST", "mist": "HAZE", "rain": "RAIN", "snow": "SNOW"}[weather]
         sub = f"{config.CITY.upper()}  ·  {moon_name().upper() if dark else 'DAWN'}" + (f"  ·  {wname} {WEATHER['temp']}°C" if WEATHER else "")
-        o.append(f'<rect x="{w * .064:.1f}" y="{h * .455:.1f}" width="34" height="2" fill="{p["acc"]}"/>' + f4.text(sub, min(10.5, 10.5 * (w * .86) / max(1, f4.width(sub, 10.5, 2.6))), w * .064, h * .455 + 22, p["ink"], "start", 2.6 * min(1, w / 700), 'opacity=".85"'))
+        o.append(f'<rect x="{w * .064:.1f}" y="{h * .455:.1f}" width="34" height="2" fill="{p["acc"]}"/>' + f4.text(sub, min(11, 11 * (w * .86) / max(1, f4.width(sub, 11, 2.6))), w * .064, h * .455 + 22, p["ink"], "start", 2.6 * min(1, w / 700), 'opacity=".85"'))
         for (x, y, sx, sy) in [(18, 18, 1, 1), (w - 18, 18, -1, 1), (18, h - 18, 1, -1), (w - 18, h - 18, -1, -1)]:
             o.append(f'<path d="M{x} {y + sy * 18}V{y}H{x + sx * 18}" fill="none" stroke="{p["acc"]}" stroke-width="1.6"/>')
         if w >= 600:
@@ -216,4 +216,5 @@ def paint(skin: str, dark: bool, w: float, h: float, pre: str = "s", title: bool
 def banner(skin: str, dark: bool, w: int = 1000, h: int = 330) -> str:
     defs, body, style = paint(skin, dark, w, h)
     rx = 16 if skin == "anime" else 20
-    return svg(w, h, f'<g clip-path="url(#sclip)">{body}</g>', style, defs + f'<clipPath id="sclip"><rect width="{w}" height="{h}" rx="{rx}"/></clipPath>')
+    rim = f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="{rx - .5}" fill="none" stroke="{"#ffffff" if dark else "#18203c"}" stroke-opacity="{.16 if dark else .12}"/>'
+    return svg(w, h, f'<g clip-path="url(#sclip)">{body}</g>{rim}', style, defs + f'<clipPath id="sclip"><rect width="{w}" height="{h}" rx="{rx}"/></clipPath>')

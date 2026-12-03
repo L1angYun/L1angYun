@@ -46,9 +46,9 @@ def galaxy(dark: bool, w: int = W) -> str:
     o.append(f'<g transform="translate({cx} {cy})"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="150s" repeatCount="indefinite"/>{"".join(spin)}</g></g>')
     o.append(f'<circle cx="{cx}" cy="{cy}" r="20" fill="url(#core)" opacity=".7"/>')
     if slim:
-        o.append(font("Bold").text(f"{TOTAL:,}", 40, 30, h - 54, t["ink"], "start", -1.4) + font("Medium").text("TODAY AT THE CORE, A YEAR AGO ON THE RIM", 8, 31, h - 36, t["mu"], "start", 1.4))
+        o.append(font("Bold").text(f"{TOTAL:,}", 40, 30, h - 54, t["ink"], "start", -1.4) + font("Medium").text("TODAY AT THE CORE, A YEAR AGO ON THE RIM", 9, 31, h - 35, t["mu"], "start", 1.2))
     else:
-        o.append(font("Bold").text(f"{TOTAL:,}", 58, 48, h - 62, t["ink"], "start", -2) + font("Medium").text("CONTRIBUTIONS · TODAY AT THE CORE, A YEAR AGO ON THE RIM", 9, 50, h - 40, t["mu"], "start", 1.6))
+        o.append(font("Bold").text(f"{TOTAL:,}", 58, 48, h - 62, t["ink"], "start", -2) + font("Medium").text("CONTRIBUTIONS · TODAY AT THE CORE, A YEAR AGO ON THE RIM", 9.8, 50, h - 39, t["mu"], "start", 1.6))
     return finish(s)
 
 
@@ -84,8 +84,8 @@ def ridges(dark: bool, w: int = W) -> str:
             o.append(f'<path d="{d0}{close}" fill="url(#bg)"/><path d="{d0}" fill="none" stroke="{t["mu"]}" opacity=".55"/>')
         m = CAL[c][0]["d"].month
         if m != seen:
-            o.append(f4.text(CAL[c][0]["d"].strftime("%b").upper(), 8.5, lab_x, base + 3, t["mu"], "end", 1.6))
+            o.append(f4.text(CAL[c][0]["d"].strftime("%b").upper(), 9.5, lab_x, base + 3.4, t["mu"], "end", 1.6))
         seen = m
     for r, lab in enumerate("SMTWTFS"):
-        o.append(f4.text(lab, 8.5, xl + inset + r * dx, h - 30, t["mu"], "middle", 1))
+        o.append(f4.text(lab, 9.5, xl + inset + r * dx, h - 29, t["mu"], "middle", 1))
     return finish(s)

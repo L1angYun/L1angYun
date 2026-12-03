@@ -53,14 +53,14 @@ def stage(dark: bool, h: int, title: str, sub: str, right: str, stars: bool = Tr
     if stars:
         for _ in range(round((70 if dark else 28) * max(.5, w / W))):
             o.append(f'<circle class="tw" style="animation-delay:-{R() * 5:.1f}s" cx="{n(R() * w)}" cy="{n(R() * h)}" r="{n(.5 + R())}" fill="{t["star"]}" opacity="{n(.12 + R() * (.5 if dark else .2), 2)}"/>')
-    tw = f7.width(title, 14, 2)
-    head = [f'<path d="M{pad} 44l5 5l-5 5l-5 -5z" fill="{t["gold"]}"/>' + f7.text(title, 14, pad + 14, 54, t["ink"], "start", 2)]
-    x0, rw = pad + 26 + tw, f4.width(right, 9.5, 2.4)
-    if x0 + f4.width(sub, 8.5, 2.6) + 24 + rw <= w - pad:           # the subtitle only when there is room for it
-        head.append(f4.text(sub, 8.5, x0, 53, t["mu"], "start", 2.6))
-        x0 += f4.width(sub, 8.5, 2.6) + 14
+    tw = f7.width(title, 15, 2.2)
+    head = [f'<path d="M{pad} 44l5 5l-5 5l-5 -5z" fill="{t["gold"]}"/>' + f7.text(title, 15, pad + 14, 54.4, t["ink"], "start", 2.2)]
+    x0, rw = pad + 28 + tw, f4.width(right, 10, 2.2)
+    if x0 + f4.width(sub, 9.5, 2.4) + 24 + rw <= w - pad:           # the subtitle only when there is room for it
+        head.append(f4.text(sub, 9.5, x0, 53.4, t["mu"], "start", 2.4))
+        x0 += f4.width(sub, 9.5, 2.4) + 14
         head.append(f'<rect x="{x0:.0f}" y="48.5" width="{max(0, w - pad - 30 - rw - x0):.0f}" height="1" fill="url(#fade)"/>')
-    head.append(f4.text(right, 9.5, w - pad, 53, t["cyan"], "end", 2.4))
+    head.append(f4.text(right, 10, w - pad, 53.4, t["cyan"], "end", 2.2))
     head += corners(t, h, w)
     return dict(t=t, dark=dark, h=h, w=w, o=o, defs=defs, head=head, ramp=ramp(t, dark),
                 style=".tw{animation:tw 4s ease-in-out infinite}@keyframes tw{50%{opacity:.06}}")
@@ -72,4 +72,5 @@ def corners(t: dict, h: int, w: int = W, inset: int = 20) -> list[str]:
 
 
 def finish(s: dict) -> str:
-    return svg(s["w"], s["h"], f'<g clip-path="url(#clip)">{"".join(s["o"])}{"".join(s["head"])}</g>', s["style"], "".join(s["defs"]))
+    rim = f'<rect x=".5" y=".5" width="{s["w"] - 1}" height="{s["h"] - 1}" rx="15.5" fill="none" stroke="{s["t"]["line"]}" stroke-opacity="{s["t"]["la"] * .9}"/>'
+    return svg(s["w"], s["h"], f'<g clip-path="url(#clip)">{"".join(s["o"])}{"".join(s["head"])}</g>{rim}', s["style"], "".join(s["defs"]))

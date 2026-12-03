@@ -15,7 +15,7 @@ DAY_NAMES = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
 
 def _heading(s: dict, x: float, y: float, text: str) -> None:
     t = s["t"]
-    s["o"].append(f'<path d="M{x + 4} {y - 4}l4 4l-4 4l-4 -4z" fill="{t["cyan"]}"/>' + font("Semibold").text(text, 9.5, x + 14, y + 3.4, t["ink"], "start", 2.2))
+    s["o"].append(f'<path d="M{x + 4} {y - 4}l4 4l-4 4l-4 -4z" fill="{t["cyan"]}"/>' + font("Semibold").text(text, 10.5, x + 15, y + 3.8, t["ink"], "start", 2.2))
 
 
 # ------------------------------------------------------------------ RHYTHM
@@ -43,7 +43,7 @@ def rhythm(dark: bool, w: int = W) -> str:
     wmax, wsum = max(wd) or 1, sum(wd) or 1
     best = wd.index(max(wd))
     _heading(s, *col[0], "WEEK")
-    o.append(f7.text(DAY_NAMES[best], 22, col[0][0], col[0][1] + 36, t["gold"], "start", 1) + f4.text(f"{round(wd[best] * 100 / wsum)}% OF THE YEAR", 8, col[0][0] + 1, col[0][1] + 52, t["mu"], "start", 1.8))
+    o.append(f7.text(DAY_NAMES[best], 22, col[0][0], col[0][1] + 36, t["gold"], "start", 1) + f4.text(f"{round(wd[best] * 100 / wsum)}% OF THE YEAR", 9.2, col[0][0] + 1, col[0][1] + 53, t["mu"], "start", 1.6))
     ang = [math.radians(-90 + 360 * i / 7) for i in range(7)]
     ring = lambda k: " ".join(f"{rc[0] + rr * k * math.cos(a):.1f},{rc[1] + rr * k * math.sin(a):.1f}" for a in ang)
     o.append("".join(f'<polygon points="{ring(k)}" fill="none" {line}/>' for k in (.34, .67, 1)))
@@ -55,7 +55,7 @@ def rhythm(dark: bool, w: int = W) -> str:
         if hot:
             o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="none" stroke="{t["gold"]}" stroke-width="1.4"><animate attributeName="r" values="4;13" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="2.2s" repeatCount="indefinite"/></circle>')
         o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{3.4 if hot else 2.6}" fill="{t["gold"] if hot else t["cyan"]}"/>')
-        o.append(f4.text(DAY_NAMES[i][0], 8.5, rc[0] + (rr + 13) * math.cos(a), rc[1] + (rr + 13) * math.sin(a) + 3, t["gold"] if hot else t["mu"], "middle"))
+        o.append(f4.text(DAY_NAMES[i][0], 9.6, rc[0] + (rr + 14) * math.cos(a), rc[1] + (rr + 14) * math.sin(a) + 3.4, t["gold"] if hot else t["mu"], "middle"))
 
     # ---- day: commits by local hour, midnight at the top
     _heading(s, *col[1], "DAY")
@@ -65,7 +65,7 @@ def rhythm(dark: bool, w: int = W) -> str:
         share = lambda hrs: sum(HOURS[x] for x in hrs) / hsum
         kinds = [("NIGHT OWL", share([22, 23, 0, 1, 2, 3, 4])), ("EARLY BIRD", share(range(5, 12))), ("AFTERNOON", share(range(12, 18))), ("EVENING", share(range(18, 22)))]
         kind, kshare = max(kinds, key=lambda kv: kv[1])
-        o.append(f7.text(f"{peak:02d}:00", 22, col[1][0], col[1][1] + 36, t["gold"], "start", .5) + f4.text(f"{kind} · {round(kshare * 100)}%", 8, col[1][0] + 1, col[1][1] + 52, t["mu"], "start", 1.8))
+        o.append(f7.text(f"{peak:02d}:00", 22, col[1][0], col[1][1] + 36, t["gold"], "start", .5) + f4.text(f"{kind} · {round(kshare * 100)}%", 9.2, col[1][0] + 1, col[1][1] + 53, t["mu"], "start", 1.6))
         P = lambda r, hr: (cc[0] + r * math.sin(math.radians(hr * 15)), cc[1] - r * math.cos(math.radians(hr * 15)))
         o.append(f'<circle cx="{cc[0]}" cy="{cc[1]}" r="{r0 - 5}" fill="{t["cyan"]}" fill-opacity=".06" {line}/>')
         bars = {t["cyan"]: [], t["gold"]: []}
@@ -76,7 +76,7 @@ def rhythm(dark: bool, w: int = W) -> str:
             o.append(f'<path d="{"".join(ds)}" stroke="{colr}" stroke-width="{4.4 if slim else 5.4}" stroke-linecap="round"/>')
         for hr in (0, 6, 12, 18):
             x, y = P(r0 + rl + 16, hr)
-            o.append(f4.text(str(hr), 8.5, x, y + 3, t["mu"], "middle"))
+            o.append(f4.text(str(hr), 9.6, x, y + 3.4, t["mu"], "middle"))
         o.append(f'<g><animateTransform attributeName="transform" type="rotate" from="0 {cc[0]} {cc[1]}" to="360 {cc[0]} {cc[1]}" dur="24s" repeatCount="indefinite"/>'
                  f'<path d="M{cc[0]} {cc[1]}V{cc[1] - r0 - rl - 6}" stroke="{t["ink"]}" stroke-opacity=".35" stroke-width="1"/></g><circle cx="{cc[0]}" cy="{cc[1]}" r="2.4" fill="{t["gold"]}"/>')
     else:
@@ -86,11 +86,11 @@ def rhythm(dark: bool, w: int = W) -> str:
     last = DAYS[-30:]
     tot30, act30, pk30 = sum(c for _, c in last), sum(1 for _, c in last if c), max(c for _, c in last)
     _heading(s, *col[2], "LAST 30 DAYS")
-    o.append(f7.text(f"{tot30:,}", 40, col[2][0] - 1, col[2][1] + 52, t["ink"], "start", -1) + f4.text("CONTRIBUTIONS", 8, col[2][0] + 1, col[2][1] + 68, t["mu"], "start", 1.8))
+    o.append(f7.text(f"{tot30:,}", 40, col[2][0] - 1, col[2][1] + 52, t["ink"], "start", -1) + f4.text("CONTRIBUTIONS", 9.2, col[2][0] + 1, col[2][1] + 69, t["mu"], "start", 1.6))
     cx = bx1
     for txt in (f"PEAK {pk30}", f"{act30}/30 DAYS"):
-        cw = f4.width(txt, 8.5, 1.4) + 18
-        o.append(f'<path d="{cham(cx - cw, col[2][1] + 30, cw, 20, 5, tr=False, bl=False)}" fill="none" stroke="{t["gold"]}" stroke-opacity=".6"/>' + f4.text(txt, 8.5, cx - cw / 2, col[2][1] + 43.6, t["ink"], "middle", 1.4))
+        cw = f4.width(txt, 9.4, 1.2) + 20
+        o.append(f'<path d="{cham(cx - cw, col[2][1] + 29, cw, 22, 5, tr=False, bl=False)}" fill="none" stroke="{t["gold"]}" stroke-opacity=".6"/>' + f4.text(txt, 9.4, cx - cw / 2, col[2][1] + 43.6, t["ink"], "middle", 1.2))
         cx -= cw + 6
     step = (bx1 - bx0) / 30
     top = col[2][1] + 88
@@ -99,7 +99,7 @@ def rhythm(dark: bool, w: int = W) -> str:
         hot = c and c == pk30
         o.append(f'<rect x="{bx0 + i * step:.1f}" y="{by - bh:.1f}" width="{step - 2.6:.1f}" height="{bh:.1f}" rx="1.5" fill="{t["gold"] if hot else t["cyan"]}" opacity="{1 if c else .3}"/>')
     o.append(f'<rect x="{bx0}" y="{by + 4}" width="{bx1 - bx0 - 2.6:.1f}" height="1" fill="{t["line"]}" opacity="{t["la"]}"/>'
-             + f4.text(last[0][0].strftime("%b %d").upper(), 8, bx0, by + 18, t["mu"], "start", 1.4) + f4.text("TODAY", 8, bx1 - 2.6, by + 18, t["cyan"], "end", 1.4))
+             + f4.text(last[0][0].strftime("%b %d").upper(), 9.2, bx0, by + 19, t["mu"], "start", 1.4) + f4.text("TODAY", 9.2, bx1 - 2.6, by + 19, t["cyan"], "end", 1.4))
     return finish(s)
 
 
@@ -154,7 +154,7 @@ def records(dark: bool, w: int = W) -> str:
     # measure the chip rows first: the panel grows to fit them
     cx, cy, laid = mx0, chip_y + 14, []
     for txt, key in chips:
-        cw = f6.width(txt.upper(), 9.5, 1.4) + 30
+        cw = f6.width(txt.upper(), 10, 1.3) + 31
         if cx + cw > mx1 + 1:
             cx, cy = mx0, cy + 30
         laid.append((txt, key, cx, cy, cw))
@@ -176,7 +176,7 @@ def records(dark: bool, w: int = W) -> str:
         o.append(f'<path d="{cham(x, y, rw, rh, 12, tr=False, bl=False)}" fill="{t["panel"]}" fill-opacity="{t["pa"]}" {line}/>'
                  f'<polygon points="{hexp}" fill="{t["bg0"]}" stroke="{colr}" stroke-width="1.8"/>' + f7.text(r, 18 if slim else 20, ex, ey + (6.4 if slim else 7), colr, "middle"))
         txt, sz = fit(f7, disp, 20 if slim else 22, rw - 72, .3)
-        o.append(f7.text(txt, sz, x + 62, y + rh / 2 + (1 if slim else 0), t["ink"], "start", .3) + f4.text(lab, 7.4, x + 63, y + rh / 2 + (14 if slim else 15), t["mu"], "start", 1.6))
+        o.append(f7.text(txt, sz, x + 62, y + rh / 2 + (1 if slim else 0), t["ink"], "start", .3) + f4.text(lab, 8.8, x + 63, y + rh / 2 + (14.5 if slim else 16), t["mu"], "start", 1.3))
         o.append(f'<rect x="{x + 62}" y="{y + rh - (9 if slim else 14)}" width="{rw - 76}" height="3" rx="1.5" fill="{t["track"]}" fill-opacity="{t["ta"]}"/>'
                  f'<rect x="{x + 62}" y="{y + rh - (9 if slim else 14)}" width="{(rw - 76) * max(.08, min(1, pct)):.1f}" height="3" rx="1.5" fill="{colr}"/>')
 
@@ -185,9 +185,9 @@ def records(dark: bool, w: int = W) -> str:
     for i, (lab, val, det) in enumerate(bests):
         x, y = pad + (i % bcols) * (bw + 10), by0 + 16 + (i // bcols) * 64
         o.append(f'<path d="{cham(x, y, bw, bh, 10, tr=False, bl=False)}" fill="{t["panel"]}" fill-opacity="{t["pa"]}" {line}/><rect x="{x}" y="{y + 12}" width="3" height="{bh - 24}" fill="{t["gold"]}"/>')
-        o.append(f4.text(lab, 7.4, x + 14, y + 19, t["mu"], "start", 1.6) + f7.text(val, 21, x + 13, y + 44, t["ink"], "start", .2))
-        dt_, dsz = fit(f4, det, 8.5, bw - 30 - f7.width(val, 21, .2), 1.2, 6.5)
-        o.append(f4.text(dt_, dsz, x + bw - 12, y + 43, t["cyan"], "end", 1.2))
+        o.append(f4.text(lab, 8.8, x + 14, y + 20, t["mu"], "start", 1.3) + f7.text(val, 21, x + 13, y + 45, t["ink"], "start", .2))
+        dt_, dsz = fit(f4, det, 9.4, bw - 32 - f7.width(val, 21, .2), 1, 7)
+        o.append(f4.text(dt_, dsz, x + bw - 12, y + 44, t["cyan"], "end", 1))
 
     # ---- what the year is made of + the stack
     if MIX:
@@ -202,10 +202,10 @@ def records(dark: bool, w: int = W) -> str:
             x += seg
         x = mx0
         for lab, v, colr in parts:
-            o.append(f'<rect x="{x}" y="{my0 + 40}" width="8" height="8" rx="2" fill="{colr}"/>' + f7.text(f"{v:,}", 16, x + 14, my0 + 49.5, t["ink"]) + f4.text(lab, 7.4, x + 14, my0 + 64, t["mu"], "start", 1.6))
+            o.append(f'<rect x="{x}" y="{my0 + 40}" width="8" height="8" rx="2" fill="{colr}"/>' + f7.text(f"{v:,}", 17, x + 14, my0 + 50, t["ink"]) + f4.text(lab, 8.8, x + 14, my0 + 65, t["mu"], "start", 1.3))
             x += (mx1 - mx0) / 3
     _heading(s, mx0, chip_y, "STACK")
     for txt, key, x, y, cw in laid:
         o.append(f'<path d="{cham(x, y, cw, 22, 6, tr=False, bl=False)}" fill="none" stroke="{t[key]}" stroke-opacity=".6"/><rect x="{x + 9}" y="{y + 8.5}" width="5" height="5" fill="{t[key]}" transform="rotate(45 {x + 11.5} {y + 11})"/>'
-                 + f6.text(txt.upper(), 9.5, x + 21, y + 14.6, t["ink"], "start", 1.4))
+                 + f6.text(txt.upper(), 10, x + 21, y + 14.9, t["ink"], "start", 1.3))
     return finish(s)
