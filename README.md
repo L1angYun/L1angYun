@@ -2,25 +2,67 @@
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./assets/dusk.png">
   <source media="(prefers-reduced-motion: reduce)" srcset="./assets/dawn.png">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/dusk.gif">
-  <img src="./assets/dawn.gif" width="100%" alt="L1angYun · 像素山湖">
+  <img src="./assets/dawn.gif" width="100%" alt="L1angYun · Pixel mountain lake">
+</picture>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/tagline-dark-mobile.svg">
+  <source media="(max-width: 600px)" srcset="./assets/tagline-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/tagline-dark.svg">
+  <img src="./assets/tagline.svg" width="100%" alt="CS at Xidian University · Windows Desktop &amp; Systems">
 </picture>
 
 <p align="center">
-  <a href="https://steamcommunity.com/profiles/76561198842128656/"><img src="./assets/steam.svg" width="38%" alt="Steam 个人主页"></a>
+  <a href="https://steamcommunity.com/profiles/76561198842128656/"><img src="./assets/steam.svg" width="38%" alt="Steam Profile"></a>
   &nbsp;
-  <a href="https://space.bilibili.com/43728763"><img src="./assets/bilibili.svg" width="38%" alt="哔哩哔哩个人空间"></a>
+  <a href="https://space.bilibili.com/43728763"><img src="./assets/bilibili.svg" width="38%" alt="Bilibili Space"></a>
 </p>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/telemetry-dark-mobile.svg">
+  <source media="(max-width: 600px)" srcset="./assets/telemetry-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/telemetry-dark.svg">
+  <img src="./assets/telemetry.svg" width="100%" alt="Developer terminal and 7-day weekly rhythm radar">
+</picture>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/stack-dark-mobile.svg">
+  <source media="(max-width: 600px)" srcset="./assets/stack-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg">
+  <img src="./assets/stack.svg" width="100%" alt="Tech Stack">
+</picture>
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/overview-dark-mobile.svg">
   <source media="(max-width: 600px)" srcset="./assets/overview-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/overview-dark.svg">
-  <img src="./assets/overview.svg" width="100%" alt="原创公开仓库的语言占比、Stars 与 Forks、发行附件下载量，以及近 30 天 GitHub 贡献">
+  <img src="./assets/overview.svg" width="100%" alt="GitHub overview metrics: top languages, stars &amp; forks, release downloads, and 30-day activity">
+</picture>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/activity-dark-mobile.svg">
+  <source media="(max-width: 600px)" srcset="./assets/activity-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/activity-dark.svg">
+  <img src="./assets/activity.svg" width="100%" alt="Contribution streak and 30-day activity curve">
+</picture>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/contrib3d-dark-mobile.svg">
+  <source media="(max-width: 600px)" srcset="./assets/contrib3d-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/contrib3d-dark.svg">
+  <img src="./assets/contrib3d.svg" width="100%" alt="18-week isometric 3D contribution skyline">
+</picture>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/trophies-dark-mobile.svg">
+  <source media="(max-width: 600px)" srcset="./assets/trophies-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/trophies-dark.svg">
+  <img src="./assets/trophies.svg" width="100%" alt="GitHub milestone trophies">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/snake-dark.svg">
-  <img src="./assets/snake.svg" width="100%" alt="贪吃蛇穿过 L1angYun 的 GitHub 贡献日历">
+  <img src="./assets/snake.svg" width="100%" alt="Contribution snake across L1angYun's GitHub calendar">
 </picture>
 
 <picture>

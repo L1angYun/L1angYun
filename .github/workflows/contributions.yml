@@ -27,7 +27,7 @@ jobs:
       - name: Publish changed artwork
         run: |
           sed -i 's|</style>|@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>|' assets/snake*.svg
-          git add assets/snake.svg assets/snake-dark.svg assets/overview*.svg
+          git add assets/snake.svg assets/snake-dark.svg assets/stack*.svg assets/overview*.svg assets/activity*.svg assets/trophies*.svg assets/telemetry*.svg assets/contrib3d*.svg
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
