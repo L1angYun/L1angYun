@@ -70,6 +70,15 @@ def rhythm(dark: bool, w: int = W) -> str:
         o.append(f7.text(f"{peak:02d}:00", 22, col[1][0], col[1][1] + 36, t["gold"], "start", .5) + f4.text(f"{kind} · {round(kshare * 100)}%", 9.2, col[1][0] + 1, col[1][1] + 53, t["mu"], "start", 1.6))
         P = lambda r, hr: (cc[0] + r * math.sin(math.radians(hr * 15)), cc[1] - r * math.cos(math.radians(hr * 15)))
         o.append(f'<circle cx="{cc[0]}" cy="{cc[1]}" r="{r0 - 5}" fill="{t["cyan"]}" fill-opacity=".06" {line}/>')
+        ra = r0 - 5                                          # the dial's rim says which half is night
+        arc = lambda a, b: f"M{P(ra, a)[0]:.1f} {P(ra, a)[1]:.1f}A{ra} {ra} 0 0 1 {P(ra, b)[0]:.1f} {P(ra, b)[1]:.1f}"
+        o.append(f'<path d="{arc(22, 6)}" fill="none" stroke="{t["glow2"]}" stroke-width="2.4" stroke-linecap="round"/>'
+                 f'<path d="{arc(7, 12)}{arc(12, 17)}" fill="none" stroke="{t["gold"]}" stroke-opacity=".75" stroke-width="1.4" stroke-linecap="round"/>')
+        if not slim:
+            mx_, my_ = cc[0], cc[1] - ra + 11                    # a moon under midnight, a sun over noon
+            o.append(f'<path d="M{mx_ + 1.5:.1f} {my_ - 4.2:.1f}a4.4 4.4 0 1 0 2.9 6.9a3.5 3.5 0 0 1 -2.9 -6.9z" fill="{t["glow2"]}"/>')
+            sx_, sy_ = cc[0], cc[1] + ra - 11
+            o.append(f'<circle cx="{sx_}" cy="{sy_}" r="2.4" fill="{t["gold"]}"/><path d="' + "".join(f"M{sx_ + 4 * math.cos(a):.1f} {sy_ + 4 * math.sin(a):.1f}L{sx_ + 5.8 * math.cos(a):.1f} {sy_ + 5.8 * math.sin(a):.1f}" for a in (math.radians(k * 45) for k in range(8))) + f'" stroke="{t["gold"]}" stroke-linecap="round"/>')
         bars = {t["cyan"]: [], t["gold"]: []}
         for hr, v in enumerate(HOURS):
             (x0, y0), (x1, y1) = P(r0, hr + .5), P(r0 + 4 + rl * v / hmax, hr + .5)
@@ -100,6 +109,13 @@ def rhythm(dark: bool, w: int = W) -> str:
         bh = 3 if not c else 6 + (by - top - 6) * math.sqrt(c / (pk30 or 1))
         hot = c and c == pk30
         o.append(f'<rect x="{bx0 + i * step:.1f}" y="{by - bh:.1f}" width="{step - 2.6:.1f}" height="{bh:.1f}" rx="1.5" fill="{t["gold"] if hot else t["cyan"]}" opacity="{1 if c else .3}"/>')
+    if pk30:                                                 # the 30-day average, on the same square-root scale as the bars
+        avg = tot30 / 30
+        ay = by - (6 + (by - top - 6) * math.sqrt(avg / pk30))
+        lab = f"AVG {n(avg)}"
+        lw_ = f4.width(lab, 8.4, 1) + 10
+        o.append(f'<path d="M{bx0} {ay:.1f}H{bx1 - 2.6:.1f}" stroke="{t["ink"]}" stroke-opacity=".55" stroke-dasharray="2 4"/>'
+                 f'<rect x="{bx1 - 2.6 - lw_:.1f}" y="{ay - 15:.1f}" width="{lw_:.1f}" height="13" rx="3" fill="{t["bg0"]}" fill-opacity=".8"/>' + f4.text(lab, 8.4, bx1 - 2.6 - lw_ / 2, ay - 5.4, t["ink"], "middle", 1))
     o.append(f'<rect x="{bx0}" y="{by + 4}" width="{bx1 - bx0 - 2.6:.1f}" height="1" fill="{t["line"]}" opacity="{t["la"]}"/>'
              + f4.text(last[0][0].strftime("%b %d").upper(), 9.2, bx0, by + 19, t["mu"], "start", 1.4) + f4.text("TODAY", 9.2, bx1 - 2.6, by + 19, t["cyan"], "end", 1.4))
 

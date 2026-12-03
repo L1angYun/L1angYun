@@ -86,6 +86,12 @@ def galaxy(dark: bool, w: int = W) -> str:
     s["defs"].append(f'<linearGradient id="comet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{t["ink"]}" stop-opacity="0"/><stop offset="1" stop-color="{t["ink"]}"/></linearGradient>')
     o.append(f'<g opacity="0"><animateMotion dur="13s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.74;.84;1" calcMode="linear" path="M{w * .12:.0f} 92L{w * .5:.0f} {h * .62:.0f}" rotate="auto"/>'
              f'<animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;.74;.78;.84;1" dur="13s" repeatCount="indefinite"/><rect x="-70" y="-.8" width="70" height="1.6" rx=".8" fill="url(#comet)"/></g>')
+    if not slim:                                             # how big a star is for how busy a day
+        for idx, v in enumerate([CMAX, 10, 1] if CMAX > 10 else [CMAX, 1]):
+            lx_, rr_ = w - 62 - idx * 50, (1.8 + 5.2 * math.sqrt(v / CMAX)) * k
+            o.append(f'<circle cx="{lx_}" cy="{h - 44}" r="{rr_:.1f}" fill="{s["ramp"][level(v)]}"/><circle cx="{lx_}" cy="{h - 44}" r="{rr_ * .42:.1f}" fill="#fff" opacity=".85"/>'
+                     + f4.text(str(v), 8.8, lx_ - rr_ - 6, h - 40.8, t["mu"], "end", .4))
+        o.append(f4.text("PER DAY", 8.6, w - 62 - (3 if CMAX > 10 else 2) * 50 + 14, h - 40.8, t["mu"], "end", 1.6))
     if slim:
         o.append(font("Bold").text(f"{TOTAL:,}", 40, 30, h - 54, t["ink"], "start", -1.4) + font("Medium").text("TODAY AT THE CORE, A YEAR AGO ON THE RIM", 9, 31, h - 35, t["mu"], "start", 1.2))
     else:
@@ -103,7 +109,7 @@ def ridges(dark: bool, w: int = W) -> str:
     inset, lab_x, tail = (26, xl - 10, 0) if slim else (70, xl - 76, 60)     # tail: how far the flat ends run past the plot
     s["defs"].append(f'<linearGradient id="rg" gradientUnits="userSpaceOnUse" x1="{xl}" y1="0" x2="{xr}" y2="0"><stop offset="0" stop-color="{t["gold"]}"/><stop offset="1" stop-color="{t["cyan"]}"/></linearGradient>')
     dx = (xr - xl - 2 * inset) / 6
-    seen, totals = None, []
+    seen, totals, summit = None, [], None
     for j in range(ncol):
         c = c0 + j
         base = top + j * (bot - top) / max(1, ncol - 1)
@@ -129,8 +135,15 @@ def ridges(dark: bool, w: int = W) -> str:
         seen = m
         if sum(vals) and not slim:
             totals.append((base, sum(vals)))
+        for r in range(7):
+            if CAL[c][r]["d"] == PEAK_DAY[0] and PEAK_DAY[1]:
+                summit = (xl + inset + r * dx, base - amp)
     for r, lab in enumerate("SMTWTFS"):
         o.append(f4.text(lab, 9.5, xl + inset + r * dx, h - 29, t["mu"], "middle", 1))
+    if summit:                                               # the year's highest point gets a flag
+        lab = f"{PEAK_DAY[1]} · {PEAK_DAY[0].strftime('%b %d').upper()}"
+        o.append(f'<path d="M{summit[0]:.1f} {summit[1] - 5:.1f}V{summit[1] - 20:.1f}" stroke="{t["gold"]}" stroke-dasharray="2 3"/><circle cx="{summit[0]:.1f}" cy="{summit[1]:.1f}" r="3.2" fill="{t["gold"]}"><animate attributeName="opacity" values="1;.35;1" dur="2s" repeatCount="indefinite"/></circle>'
+                 + font("Semibold").text(lab, 9.2, summit[0], summit[1] - 25, t["gold"], "middle", 1.4))
     if totals:                                               # each active week's total, the best one in gold
         best = max(v for _, v in totals)
         tx0 = xr + tail + 10

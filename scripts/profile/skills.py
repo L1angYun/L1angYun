@@ -53,6 +53,11 @@ def skills(dark: bool, w: int = W) -> str:
             o.append(f'<rect x="{x0:.1f}" y="{top - 30}" width="{x1 - x0:.1f}" height="{ybot - top + 30}" fill="{t["line"]}" opacity="{t["la"] * .16:.3f}"/>')
         o.append(f4.text(lab, 8.6, (x0 + x1) / 2, ybot + (28 if slim else 14), t["cyan"] if v >= 1e6 else t["mu"], "middle", 1.6))
 
+    # the size axis itself, with 2x and 5x ticks between the decades
+    ax0, ax1 = X0 - 36, X1 + 36
+    ticks = "".join(f"M{X(m * 10 ** e):.1f} {ybot}v{4 if m == 1 else 2.5}" for e in range(2, 8) for m in (1, 2, 5) if ax0 <= X(m * 10 ** e) <= ax1 and m * 10 ** e >= 500)
+    o.append(f'<path d="M{ax0:.1f} {ybot}H{ax1:.1f}{ticks}" fill="none" stroke="{t["line"]}" stroke-opacity="{t["la"] * 1.4:.2f}"/>')
+
     # trunk
     ys = [top + i * LH for i in range(len(order))]
     o.append(f'<path d="M{tx} {ys[0]}V{ys[-1]}" stroke="{t["gold"]}" stroke-opacity=".7" stroke-width="1.6"/>')
@@ -70,7 +75,15 @@ def skills(dark: bool, w: int = W) -> str:
         o.append(f'<path d="{lane}" stroke="{col}" stroke-width="5" opacity="{.2 if dark else .14}" filter="url(#soft)"/><path d="{lane}" stroke="{col}" stroke-width="1.6" stroke-opacity=".75"/>'
                  f'<path d="M{tx} {y - 5}l5 5l-5 5l-5 -5z" fill="{t["bg0"]}" stroke="{t["gold"]}" stroke-width="1.5"/>')
         pct = f"{share * 100:.0f}%" if share >= .01 else "<1%"
-        o.append(f6.text(b, 10.5, tx + 14, y - 9, t["ink"], "start", 2) + f4.text(pct, 9.2, tx + 14 + f6.width(b, 10.5, 2) + 8, y - 9, col, "start", .6))
+        px_ = tx + 14 + f6.width(b, 10.5, 2) + 8
+        o.append(f6.text(b, 10.5, tx + 14, y - 9, t["ink"], "start", 2) + f4.text(pct, 9.2, px_, y - 9, col, "start", .6)
+                 + f4.text(_size(sum(v for _, v in items)), 8.6, px_ + f4.width(pct, 9.2, .6) + 8, y - 9, t["mu"], "start", .5))
+        # the stretch to the next band is still locked: a dotted line and a hollow node
+        nxt = next((bv for bv in (1e4, 1e5, 1e6) if bv > items[-1][1]), None)
+        if nxt and X(nxt) - xs[-1] > 34:
+            gx_ = X(nxt)
+            o.append(f'<path d="M{xs[-1] + 14:.1f} {y}H{gx_ - 7:.1f}" stroke="{col}" stroke-opacity=".5" stroke-dasharray="1.5 5" stroke-linecap="round"/>'
+                     f'<path d="M{gx_:.1f} {y - 5}l5 5l-5 5l-5 -5z" fill="none" stroke="{col}" stroke-opacity=".7" stroke-linejoin="round"/>')
         o.append(f'<circle r="2.6" fill="{col}"><animateMotion dur="{2.6 + (xs[-1] - tx) / 260:.1f}s" begin="-{i * .7:.1f}s" repeatCount="indefinite" path="{lane}"/>'
                  f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="{2.6 + (xs[-1] - tx) / 260:.1f}s" begin="-{i * .7:.1f}s" repeatCount="indefinite"/></circle>')
         for k, ((name, v), x) in enumerate(zip(items, xs)):

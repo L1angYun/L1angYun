@@ -17,9 +17,9 @@ def dna(dark: bool, w: int = W) -> str | None:
     slim = w < 600
     pad = 30 if slim else 50
     p, A, cy = (11, 30, 136) if slim else (13, 38, 148)
-    h = 306 if slim else 298
+    h = 314 if slim else 306
     total = sum(KINDS.values())
-    s = stage(dark, h, "COMMIT DNA", "ONE RUNG PER COMMIT, OLDEST TO NEWEST", f"{total} COMMITS", w=w, glow=(w / 2, cy, w * .5, 120, "glow1"))
+    s = stage(dark, h, "COMMIT DNA", f"ONE RUNG PER COMMIT · LATEST {min(len(SEQ), 158)} SHOWN", f"{total} COMMITS", w=w, glow=(w / 2, cy, w * .5, 120, "glow1"))
     t, o = s["t"], s["o"]
     f4, f6, f7 = font("Medium"), font("Semibold"), font("Bold")
     col = dict(build=t["cyan"], fix=t["lang"][0], polish=t["lang"][2], ship=t["gold"], test=t["lang"][3], docs=t["lang"][1], other=t["mu"])
@@ -29,15 +29,25 @@ def dna(dark: bool, w: int = W) -> str | None:
     seq = SEQ[-(lam * 10 - 2):]
     cyc = math.ceil((len(seq) + 2) / lam) * lam              # rungs in one cycle, incl. the gap after the newest commit
     count = cyc + math.ceil(w / p) + 2
-    back, front, rungs, sa, sb = [], [], [], [], []
+    back, front, rungs, ruler = [], [], [], []
+    seg = {q: [] for q in range(4)}                          # strand pieces by depth: 0 far ... 3 near
+    first = total - len(seq) + 1                             # the ordinal of the oldest commit drawn
     for i in range(count):
         x, ph = i * p, 2 * math.pi * i / lam
         ya, yb, z = cy + A * math.sin(ph), cy - A * math.sin(ph), math.cos(ph)
-        sa.append(f"{x:.1f} {ya:.1f}")
-        sb.append(f"{x:.1f} {yb:.1f}")
+        if i + 1 < count:
+            ph2 = 2 * math.pi * (i + 1) / lam
+            zm = math.cos((ph + ph2) / 2)
+            for sign in (1, -1):
+                q = min(3, int((sign * zm + 1) / 2 * 4))
+                seg[q].append(f"M{x:.1f} {cy + sign * A * math.sin(ph):.1f}L{x + p:.1f} {cy + sign * A * math.sin(ph2):.1f}")
         k = i % cyc
         if k >= len(seq):
             continue
+        ruler.append(f"M{x:.1f} {cy + A + 9}v{5 if k % 8 == 0 else 2.5}")
+        if k % 16 == 0:
+            ruler.append("")                                 # (label added below)
+            rungs.append(f4.text(f"#{first + k}", 7.8, x, cy + A + 23.5, t["mu"], "middle", .6))
         c = col[LETTER.get(seq[k], "other")]
         rungs.append(f'<path d="M{x:.1f} {ya:.1f}V{yb:.1f}" stroke="{c}" stroke-opacity="{.3 + .6 * abs(math.sin(ph)):.2f}"/>')
         for y, zz in ((ya, z), (yb, -z)):
@@ -48,19 +58,19 @@ def dna(dark: bool, w: int = W) -> str | None:
             lw = f6.width(lab, 8.6, 1.6)
             rungs.append(f'<path d="M{x:.1f} {cy - A - 6}V{cy - A - 18}" stroke="{t["gold"]}" stroke-dasharray="2 2"/><path d="M{x:.1f} {cy - A - 27}l4 4l-4 4l-4 -4z" fill="{t["gold"]}"/>'
                          + f6.text(lab, 8.6, x - 9, cy - A - 20, t["gold"], "end", 1.6))
-    strand = lambda pts: f'<path d="M{"L".join(pts)}" fill="none" stroke="{t["ink"]}" stroke-opacity=".42" stroke-width="1.3" stroke-linejoin="round"/>'
+    strand = lambda q: f'<path d="{"".join(seg[q])}" fill="none" stroke="{t["ink"]}" stroke-opacity="{.2 + .17 * q:.2f}" stroke-width="{.8 + .5 * q:.1f}" stroke-linecap="round"/>'
     s["defs"].append(f'<linearGradient id="hf" gradientUnits="userSpaceOnUse" x1="{pad - 20}" y1="0" x2="{w - pad + 20}" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".1" stop-color="#fff"/>'
                      f'<stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="hm" maskUnits="userSpaceOnUse" x="0" y="0" width="{w}" height="{h}"><rect width="{w}" height="{h}" fill="url(#hf)"/></mask>')
     o.append(f'<g mask="url(#hm)"><g><animateTransform attributeName="transform" type="translate" from="0 0" to="{-cyc * p} 0" dur="{cyc * .5:.0f}s" repeatCount="indefinite"/>'
-             f'{"".join(back)}<g stroke-width="{2.4 if slim else 2.8}" stroke-linecap="round">{"".join(rungs)}</g>{strand(sa)}{strand(sb)}{"".join(front)}</g></g>')
+             f'<path d="{"".join(ruler)}" stroke="{t["mu"]}" stroke-opacity=".7"/>{strand(0)}{strand(1)}{"".join(back)}<g stroke-width="{2.4 if slim else 2.8}" stroke-linecap="round">{"".join(rungs)}</g>{strand(2)}{strand(3)}{"".join(front)}</g></g>')
     # the reading head the strand slides through
     hx = w / 2
     o.append(f'<rect x="{hx - p * 1.5:.1f}" y="{cy - A - 12}" width="{p * 3}" height="{2 * A + 24}" rx="4" fill="{t["cyan"]}" fill-opacity=".06" stroke="{t["cyan"]}" stroke-opacity=".5" stroke-dasharray="3 4"/>'
-             f'<path d="M{hx - 5} {cy + A + 17}l5 -5l5 5z" fill="{t["cyan"]}"/>')
+             f'<path d="M{hx - 5} {cy - A - 19}l5 5l5 -5z" fill="{t["cyan"]}"/>')
 
     # ---- what the year's commits were about
     kinds = sorted(((k, KINDS.get(k, 0)) for k in ORDER if KINDS.get(k, 0)), key=lambda kv: (kv[0] == "other", -kv[1]))
-    by = cy + A + (32 if slim else 34)
+    by = cy + A + (40 if slim else 42)
     x = pad
     for k, v in kinds:
         seg = (w - 2 * pad) * v / total

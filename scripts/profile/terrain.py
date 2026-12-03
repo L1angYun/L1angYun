@@ -27,7 +27,8 @@ def terrain(dark: bool, w: int = W) -> str:
     HMAX = min(126.0, 24 + unit * 3.4)
     OX = (w - (NCOL * AX - 7 * BX)) / 2 - 7 * BX + (14 if not slim else 10)
     OY = 78 + HMAX
-    H = round(OY + NCOL * AY + 7 * BY + 58)
+    H = round(OY + NCOL * AY + 7 * BY + 64)
+    TH = 7                                # the platform is a slab this thick
 
     def P(c: float, r: float, z: float = 0.0):
         c -= C0
@@ -44,6 +45,9 @@ def terrain(dark: bool, w: int = W) -> str:
 
     # platform, grid, empty days
     pl = [P(C0 - .5, -.5), P(53.5, -.5), P(53.5, 7.5), P(C0 - .5, 7.5)]
+    down = lambda q: (q[0], q[1] + TH)
+    o.append(f'<polygon points="{pg([pl[3], pl[2], down(pl[2]), down(pl[3])])}" fill="{t["cyan"]}" fill-opacity="{.2 if dark else .24}" stroke="{t["cyan"]}" stroke-opacity=".5"/>'
+             f'<polygon points="{pg([pl[1], pl[2], down(pl[2]), down(pl[1])])}" fill="{t["cyan"]}" fill-opacity="{.1 if dark else .13}" stroke="{t["cyan"]}" stroke-opacity=".5"/>')
     o.append(f'<polygon points="{pg(pl)}" fill="{t["cyan"]}" fill-opacity="{.06 if dark else .08}" stroke="{t["cyan"]}" stroke-opacity=".6"/>')
     grid = "".join(f"M{P(c, 0)[0]:.1f} {P(c, 0)[1]:.1f}L{P(c, 7)[0]:.1f} {P(c, 7)[1]:.1f}" for c in range(C0, 54))
     grid += "".join(f"M{P(C0, r)[0]:.1f} {P(C0, r)[1]:.1f}L{P(53, r)[0]:.1f} {P(53, r)[1]:.1f}" for r in range(8))
@@ -73,12 +77,13 @@ def terrain(dark: bool, w: int = W) -> str:
         m = CAL[c][0]["d"].month
         if m != seen and c > C0:
             x, y = P(c, 8.05)
+            y += TH
             mon = CAL[c][0]["d"].strftime("%b").upper()
             msum = sum(d["c"] for col_ in CAL for d in col_ if not d["future"] and (d["d"].year, d["d"].month) == (CAL[c][0]["d"].year, m))
             fs = 9 if slim else 10
             o.append(f'<g transform="rotate({ang:.1f} {x:.1f} {y:.1f})">' + f4.text(mon, fs, x, y + 9, t["mu"], "start", 1.4)
                      + (f6.text(str(msum), fs, x + f4.width(mon, fs, 1.4) + 6, y + 9, t["ink"], "start", .4) if msum and not slim else "") + "</g>")
-            t0, t1 = P(c, 7.5), P(c, 7.85)
+            t0, t1 = down(P(c, 7.5)), down(P(c, 7.9))
             o.append(f'<path d="M{t0[0]:.1f} {t0[1]:.1f}L{t1[0]:.1f} {t1[1]:.1f}" stroke="{t["mu"]}" opacity=".7"/>')
         seen = m
 

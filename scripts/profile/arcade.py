@@ -72,7 +72,7 @@ def arcade(dark: bool, w: int = W) -> str:
     hy = h - (31 if slim else 36)
     order = sorted(shots, key=lambda sh: sh["hit"])
     bx0 = edge + f6.width("SCORE", 9.4, 2) + 12
-    bx1 = w - edge - f7.width(f"{TOTAL:,}", 15 if slim else 17) - (12 if slim else 150)
+    bx1 = w - edge - f7.width(f"{TOTAL:,}", 15 if slim else 17) - (12 if slim else 204)
     kf, acc = [(0, 0)], 0
     for sh in order:
         acc += sh["n"]
@@ -83,7 +83,10 @@ def arcade(dark: bool, w: int = W) -> str:
              + "".join(f'<rect x="{bx0 + (bx1 - bx0) * q / 4 - .5:.1f}" y="{hy - 3}" width="1" height="6" fill="{t["bg0"]}" opacity=".6"/>' for q in (1, 2, 3)))
     o.append(f7.text(f"{TOTAL:,}", 15 if slim else 17, bx1 + 10, hy + 5.6, t["ink"], "start", .2))
     if not slim:
-        o.append(f4.text(f"CLEARS IN {end:.0f}S", 9.2, w - edge, hy + 3.4, t["mu"], "end", 1.6))
+        note = f"CLEARS IN {end:.0f}S"
+        o.append(f4.text(note, 9.2, w - edge, hy + 3.4, t["mu"], "end", 1.6))
+        for life in range(3):                                # three ships in reserve, never needed
+            o.append(f'<path transform="translate({w - edge - f4.width(note, 9.2, 1.6) - 20 - life * 17:.1f} {hy + 1.5}) scale(.44)" d="{hull}" fill="{t["cyan"]}" fill-opacity="{.85 if life else 1}"/>')
     # the run ends with a banner, then starts over
     lab = "CALENDAR CLEAR"
     lw = f7.width(lab, 16 if slim else 22, 5)

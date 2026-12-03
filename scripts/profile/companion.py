@@ -119,13 +119,13 @@ def companion(dark: bool, w: int = W) -> str:
     if slim:
         cx0, cy0, cw, ch = pad, 84, w - 2 * pad, 186
         bars_y, bar_x0, bar_x1 = cy0 + ch + 22, pad, w - pad
-        qx, qy, qw, qh, qcols, qstep = pad, bars_y + 78, (w - 2 * pad - 8) / 2, 66, 2, 74
+        qx, qy, qw, qh, qcols, qstep = pad, bars_y + 96, (w - 2 * pad - 8) / 2, 66, 2, 74
         h = round(qy + 16 + 3 * qstep + 24)
     else:
         cx0, cy0, cw, ch = pad, 84, 250, 200
         bars_y, bar_x0, bar_x1 = cy0 + ch + 22, pad, pad + cw
-        qx, qy, qw, qh, qcols, qstep = 340, 96, 299, 72, 2, 82
-        h = 378
+        qx, qy, qw, qh, qcols, qstep = 340, 96, 299, 76, 2, 87
+        h = 396
     s = stage(dark, h, "COMPANION", "IT LIVES ON MY COMMITS", f"{done} / {len(quests)} QUESTS", w=w, glow=(cx0 + cw / 2, cy0 + ch / 2, cw * .9, ch * .9, "glow2"))
     t, o = s["t"], s["o"]
     f4, f6, f7 = font("Medium"), font("Semibold"), font("Bold")
@@ -151,17 +151,24 @@ def companion(dark: bool, w: int = W) -> str:
              f'<rect x="{gx - 44}" y="{gy - 3}" width="88" height="6" fill="{ink}" opacity="{.35 if dark else .16}"/>')
     asleep = mood == "ASLEEP"
     squash = ["." * 16] + rows[:10] + rows[11:]
+
+    def tail(frame: list[str], pts) -> list[str]:            # a one-pixel tail that flicks between the two frames
+        grid = [list(r.ljust(19, ".")) for r in frame]
+        for r, c in pts:
+            grid[r][c] = "b"
+        return ["".join(r) for r in grid]
+    up, down = tail(rows, [(10, 16), (9, 17), (8, 17), (7, 16)]), tail(squash, [(11, 16), (11, 17), (10, 18), (9, 18)])
     if asleep:                                               # no bounce while it sleeps, just slow breathing
-        o.append(f'<g shape-rendering="crispEdges">{_sprite(squash, pal, px, sx, sy)}</g>')
+        o.append(f'<g shape-rendering="crispEdges">{_sprite(down, pal, px, sx, sy)}</g>')
     else:
-        o.append(f'<g shape-rendering="crispEdges"><g class="fa">{_sprite(rows, pal, px, sx, sy)}</g><g class="fb" opacity="0">{_sprite(squash, pal, px, sx, sy)}</g>'
+        o.append(f'<g shape-rendering="crispEdges"><g class="fa">{_sprite(up, pal, px, sx, sy)}</g><g class="fb" opacity="0">{_sprite(down, pal, px, sx, sy)}</g>'
                  f'<g class="blink" opacity="0"><rect x="{sx + 4 * px}" y="{sy + 4 * px}" width="{2 * px}" height="{2 * px}" fill="{body}"/><rect x="{sx + 10 * px}" y="{sy + 4 * px}" width="{2 * px}" height="{2 * px}" fill="{body}"/></g></g>')
     # what floats around it
     q = 4
     plus = lambda x, y, c, cls, d: (f'<g class="{cls}" style="animation-delay:-{d}s" shape-rendering="crispEdges" fill="{c}"><rect x="{x - q / 2}" y="{y - q * 1.5}" width="{q}" height="{q * 3}"/><rect x="{x - q * 1.5}" y="{y - q / 2}" width="{q * 3}" height="{q}"/></g>')
     if mood in ("HAPPY", "ON FIRE"):
         col = t["gold"]
-        for i, (dx, dy) in enumerate([(-92, 24), (88, 10), (-70, 78), (96, 70)] if not slim else [(-104, 24), (100, 10), (-84, 78), (112, 70)]):
+        for i, (dx, dy) in enumerate([(-92, 24), (92, 6), (-74, 80), (112, 52)] if not slim else [(-104, 24), (104, 6), (-88, 80), (124, 52)]):
             o.append(plus(gx + dx, sy + dy, col if i % 2 == 0 else t["cyan"], "spk", i * .7))
     elif mood in ("SLEEPY", "ASLEEP"):
         for i, (dx, dy, sz) in enumerate([(70, 22, 14), (88, 2, 11), (102, -14, 8.5)]):
@@ -173,15 +180,19 @@ def companion(dark: bool, w: int = W) -> str:
     txt, sz = fit(f4, say, 9.4, cw - 28, 1.2, 7.5)
     o.append(f4.text(txt, sz, gx, cy0 + ch - 13, t["ink"], "middle", 1.2))
 
-    # ---- its three needs
+    # ---- its needs, as stat bars
     w7 = [sum(c for _, c in DAYS[i:i + 7]) for i in range(len(DAYS) - 6)]
     energy = w7[-1] / (max(w7) or 1)
     mood_v = max(0.0, 1 - idle * .15)
     bond = sum(1 for _, c in DAYS[-30:] if c) / 30
-    lw_ = max(f4.width(x, 8.8, 1.6) for x in ("ENERGY", "MOOD", "BOND")) + 12
-    for i, (lab, v, note) in enumerate([("ENERGY", energy, f"{w7[-1]} IN 7 DAYS"), ("MOOD", mood_v, "FED TODAY" if idle == 0 else f"{idle}D HUNGRY"), ("BOND", bond, f"{round(bond * 30)}/30 DAYS")]):
+    lw_ = max(f4.width(x, 8.8, 1.6) for x in ("ENERGY", "MOOD", "BOND", "GROWTH")) + 12
+    lo_, hi_ = (0, 8) if LVL < 8 else (8, 25) if LVL < 25 else (25, 25)
+    growth = 1.0 if hi_ == lo_ else (LVL - lo_) / (hi_ - lo_)
+    needs = [("ENERGY", energy, f"{w7[-1]} IN 7 DAYS"), ("MOOD", mood_v, "FED TODAY" if idle == 0 else f"{idle}D HUNGRY"), ("BOND", bond, f"{round(bond * 30)}/30 DAYS"),
+             ("GROWTH", growth, evo.replace("EVOLVES AT ", f"LV {LVL} / "))]
+    for i, (lab, v, note) in enumerate(needs):
         y = bars_y + i * 18
-        nw = 78 if not slim else 92
+        nw = 82 if not slim else 96
         bw = bar_x1 - bar_x0 - lw_ - nw
         o.append(f4.text(lab, 8.8, bar_x0, y + 3.2, t["mu"], "start", 1.6) + f4.text(note, 8.8, bar_x1, y + 3.2, t["ink"], "end", 1))
         for k in range(10):                                  # ten pips, like a game's stat bar
@@ -190,12 +201,19 @@ def companion(dark: bool, w: int = W) -> str:
 
     # ---- quests
     o.append(f'<path d="M{qx + 4} {qy - 4}l4 4l-4 4l-4 -4z" fill="{t["cyan"]}"/>' + f6.text("QUESTS", 10.5, qx + 15, qy + 3.8, t["ink"], "start", 2.2))
+    open_ = [i for i, q_ in enumerate(quests) if q_[2] < q_[3]]
+    near = max(open_, key=lambda i: quests[i][2] / max(1, quests[i][3])) if open_ else -1     # the one closest to done
     for i, (tag, title, val, target, note) in enumerate(quests):
         x, y = qx + (i % qcols) * (qw + (8 if slim else 12)), qy + 16 + (i // qcols) * qstep
         ok = val >= target
         colr = t["gold"] if ok else t["cyan"]
-        o.append(f'<path d="{cham(x, y, qw, qh, 10, tr=False, bl=False)}" fill="{t["panel"]}" fill-opacity="{t["pa"]}" {line}/><rect x="{x}" y="{y + 12}" width="3" height="{qh - 24}" fill="{colr}"/>')
+        edge = f'stroke="{t["gold"]}" stroke-opacity=".75"' if i == near else line
+        o.append(f'<path d="{cham(x, y, qw, qh, 10, tr=False, bl=False)}" fill="{t["panel"]}" fill-opacity="{t["pa"]}" {edge}/><rect x="{x}" y="{y + 12}" width="3" height="{qh - 24}" fill="{t["gold"] if i == near else colr}"/>')
         o.append(f4.text(tag, 8.6, x + 14, y + 19.5, colr, "start", 1.6))
+        if i == near and not slim:
+            tx_ = x + 14 + f4.width(tag, 8.6, 1.6) + 8
+            nw_ = f6.width("NEXT UP", 7.6, 1.2) + 10
+            o.append(f'<rect x="{tx_}" y="{y + 10.5}" width="{nw_:.1f}" height="12.5" rx="2.5" fill="{t["gold"]}"/>' + f6.text("NEXT UP", 7.6, tx_ + 5, y + 19.6, t["bg0"], "start", 1.2))
         vs = f"{val:,} / {target:,}"
         if slim:                                              # narrow cards: the numbers take the note's place
             o.append(f7.text(vs, 11.5, x + qw - 12, y + 20.5, t["gold"] if ok else t["ink"], "end", .2))
@@ -211,8 +229,10 @@ def companion(dark: bool, w: int = W) -> str:
         by, bw = y + qh - 15, qw - 26
         frac = max(.03, min(1.0, val / max(1, target)))
         o.append(f'<rect x="{x + 14}" y="{by}" width="{bw:.1f}" height="4" rx="2" fill="{t["track"]}" fill-opacity="{t["ta"]}"/><rect x="{x + 14}" y="{by}" width="{bw * frac:.1f}" height="4" rx="2" fill="{colr}"/>')
+        o.append("".join(f'<rect x="{x + 14 + bw * k_ / 4 - .5:.1f}" y="{by}" width="1" height="4" fill="{t["bg0"]}" opacity=".55"/>' for k_ in (1, 2, 3)))
         if not ok:
-            o.append(f'<circle cx="{x + 14 + bw * frac:.1f}" cy="{by + 2}" r="3.2" fill="{t["bg0"]}" stroke="{colr}" stroke-width="1.4"/>')
+            o.append(f'<circle cx="{x + 14 + bw * frac:.1f}" cy="{by + 2}" r="3.2" fill="{t["bg0"]}" stroke="{colr}" stroke-width="1.4"/>'
+                     + (f'<circle cx="{x + 14 + bw * frac:.1f}" cy="{by + 2}" r="3.2" fill="none" stroke="{t["gold"]}" stroke-width="1.2"><animate attributeName="r" values="3.2;9" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="2s" repeatCount="indefinite"/></circle>' if i == near else ""))
     s["style"] += (".fa{animation:fa 1s steps(1) infinite}@keyframes fa{50%{opacity:0}}.fb{animation:fb 1s steps(1) infinite}@keyframes fb{50%{opacity:1}}"
                    ".blink{animation:bk 5s steps(1) infinite}@keyframes bk{0%{opacity:1}4%,100%{opacity:0}}"
                    ".spk{animation:spk 2.8s steps(1) infinite}@keyframes spk{0%,100%{opacity:1}40%{opacity:0}70%{opacity:.5}}"
