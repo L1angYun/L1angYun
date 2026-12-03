@@ -80,7 +80,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/arcade-mobile-dark.svg">
   <source media="(max-width: 600px)" srcset="./assets/v2/arcade-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/arcade-dark.svg">
-  <img src="./assets/v2/arcade.svg" width="100%" alt="Arcade: a ship clears the contribution calendar">
+  <img src="./assets/v2/arcade.svg" width="100%" alt="Arcade: a self-playing brick breaker where every contribution day is a brick">
 </picture>
 
 <p align="center"><sub>Redrawn every morning · Typeface: MiSans</sub></p>
