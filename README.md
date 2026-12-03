@@ -1,73 +1,39 @@
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./assets/dusk.png">
-  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/dawn.png">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dusk.gif">
-  <img src="./assets/dawn.gif" width="100%" alt="L1angYun · Pixel mountain lake">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/title-dark.svg">
+  <img src="./assets/v2/title.svg" width="100%" alt="L1angYun · a lake that follows the real moon phase, today's weather in Zhenjiang, and whether I committed today">
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/tagline-dark-mobile.svg">
-  <source media="(max-width: 600px)" srcset="./assets/tagline-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/tagline-dark.svg">
-  <img src="./assets/tagline.svg" width="100%" alt="CS at Xidian University · Windows Desktop &amp; Systems">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/card-dark.svg">
+  <img src="./assets/v2/card.svg" width="100%" alt="Profile card: contributions, stars, downloads, releases, languages and the last 26 weeks of activity">
 </picture>
 
 <p align="center">
-  <a href="https://steamcommunity.com/profiles/76561198842128656/"><img src="./assets/steam.svg" width="31%" alt="Steam Profile"></a>
+  <a href="https://steamcommunity.com/profiles/76561198842128656/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/link-steam-dark.svg"><img src="./assets/v2/link-steam.svg" width="31%" alt="Steam"></picture></a>
   &nbsp;
-  <a href="https://space.bilibili.com/43728763"><img src="./assets/bilibili.svg" width="31%" alt="Bilibili Space"></a>
+  <a href="https://space.bilibili.com/43728763"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/link-bilibili-dark.svg"><img src="./assets/v2/link-bilibili.svg" width="31%" alt="bilibili"></picture></a>
   &nbsp;
-  <a href="https://l1angyun.itch.io"><img src="./assets/itch.svg" width="31%" alt="itch.io Profile"></a>
+  <a href="https://l1angyun.itch.io"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/link-itchio-dark.svg"><img src="./assets/v2/link-itchio.svg" width="31%" alt="itch.io"></picture></a>
 </p>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/telemetry-dark-mobile.svg">
-  <source media="(max-width: 600px)" srcset="./assets/telemetry-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/telemetry-dark.svg">
-  <img src="./assets/telemetry.svg" width="100%" alt="Developer terminal and 7-day weekly rhythm radar">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/skyline-dark.svg">
+  <img src="./assets/v2/skyline.svg" width="100%" alt="Skyline: the contribution calendar as a 3D hologram">
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/stack-dark-mobile.svg">
-  <source media="(max-width: 600px)" srcset="./assets/stack-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg">
-  <img src="./assets/stack.svg" width="100%" alt="Tech Stack">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/galaxy-dark.svg">
+  <img src="./assets/v2/galaxy.svg" width="100%" alt="Galaxy: 365 stars, one per day, today at the core">
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/overview-dark-mobile.svg">
-  <source media="(max-width: 600px)" srcset="./assets/overview-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/overview-dark.svg">
-  <img src="./assets/overview.svg" width="100%" alt="GitHub overview metrics: top languages, stars &amp; forks, release downloads, and 30-day activity">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/ridges-dark.svg">
+  <img src="./assets/v2/ridges.svg" width="100%" alt="Ridges: one line per week">
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/activity-dark-mobile.svg">
-  <source media="(max-width: 600px)" srcset="./assets/activity-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/activity-dark.svg">
-  <img src="./assets/activity.svg" width="100%" alt="Contribution streak and 30-day activity curve">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/arcade-dark.svg">
+  <img src="./assets/v2/arcade.svg" width="100%" alt="Arcade: a ship clears the contribution calendar">
 </picture>
 
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/contrib3d-dark-mobile.svg">
-  <source media="(max-width: 600px)" srcset="./assets/contrib3d-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/contrib3d-dark.svg">
-  <img src="./assets/contrib3d.svg" width="100%" alt="18-week isometric 3D contribution skyline">
-</picture>
-
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/trophies-dark-mobile.svg">
-  <source media="(max-width: 600px)" srcset="./assets/trophies-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/trophies-dark.svg">
-  <img src="./assets/trophies.svg" width="100%" alt="GitHub milestone trophies">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/snake-dark.svg">
-  <img src="./assets/snake.svg" width="100%" alt="Contribution snake across L1angYun's GitHub calendar">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/wave-dark.svg">
-  <img src="./assets/wave-light.svg" width="100%" alt="">
-</picture>
+<p align="center"><sub>Redrawn every morning · Typeface: MiSans</sub></p>

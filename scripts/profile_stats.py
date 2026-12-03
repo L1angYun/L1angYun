@@ -235,6 +235,9 @@ def collect() -> dict:
 
     return {
         "login": user.get("login") or OWNER,
+        "since": created_date.year,
+        "avatar_url": user.get("avatar_url") or "",
+        "daily": {d: c for d, c in series_year},
         "bio": (user.get("bio") or "").strip(),
         "company": (user.get("company") or "").strip().lstrip("@"),
         "location": (user.get("location") or "").strip(),
