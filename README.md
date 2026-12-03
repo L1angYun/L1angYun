@@ -21,6 +21,20 @@
 </p>
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/rhythm-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="./assets/v2/rhythm-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/rhythm-dark.svg">
+  <img src="./assets/v2/rhythm.svg" width="100%" alt="Rhythm: most active weekday, commits by hour of day, and the last 30 days">
+</picture>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/records-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="./assets/v2/records-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/records-dark.svg">
+  <img src="./assets/v2/records.svg" width="100%" alt="Records: ranks, busiest day / week / month, this year in commits, pull requests and issues, and the stack">
+</picture>
+
+<picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/skyline-mobile-dark.svg">
   <source media="(max-width: 600px)" srcset="./assets/v2/skyline-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/skyline-dark.svg">

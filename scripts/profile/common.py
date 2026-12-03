@@ -21,6 +21,8 @@ STATS = SNAP["stats"]
 DAILY = {k: int(v) for k, v in STATS["daily"].items()}
 WEATHER = SNAP.get("weather")
 AVATAR = Path(SNAP["avatar"]) if SNAP.get("avatar") else None
+HOURS = (SNAP.get("habits") or {}).get("hours")              # commits per local hour, or None
+MIX = (SNAP.get("habits") or {}).get("mix")                  # {"commits", "prs", "issues"}, or None
 LOGIN = STATS.get("login") or "L1angYun"
 BIO = (STATS.get("bio") or "").strip() or "Developer"          # the intro always mirrors the GitHub bio
 

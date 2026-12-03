@@ -33,6 +33,7 @@ def main() -> None:
     import card
     import common
     import config
+    import insights
     import panels
     import scene
     import terrain
@@ -43,6 +44,8 @@ def main() -> None:
             sfx = ("-mobile" if mobile else "") + ("-dark" if dark else "")
             common.write(f"title{sfx}.svg", scene.banner("anime", dark, w, 260 if mobile else 330))
             common.write(f"card{sfx}.svg", card.card(dark, mobile))
+            common.write(f"rhythm{sfx}.svg", insights.rhythm(dark, w))
+            common.write(f"records{sfx}.svg", insights.records(dark, w))
             common.write(f"skyline{sfx}.svg", terrain.terrain(dark, w))
             common.write(f"galaxy{sfx}.svg", panels.galaxy(dark, w))
             common.write(f"ridges{sfx}.svg", panels.ridges(dark, w))
