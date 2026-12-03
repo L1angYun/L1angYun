@@ -171,11 +171,12 @@ def collect() -> dict:
     user = http_json(f"https://api.github.com/users/{OWNER}")
     created_date = datetime.fromisoformat(user["created_at"].replace("Z", "+00:00")).date()
 
-    repos = [
+    all_public = [
         repo
         for repo in items(f"users/{OWNER}/repos")
-        if not repo["private"] and not repo["fork"]
+        if not repo["private"]
     ]
+    repos = [repo for repo in all_public if not repo["fork"]]
     languages = Counter()
     downloads = releases = 0
     for repo in repos:
@@ -242,9 +243,10 @@ def collect() -> dict:
         "lang_count": len(languages),
         "downloads": downloads,
         "releases": releases,
-        "stars": sum(repo["stargazers_count"] for repo in repos),
-        "forks": sum(repo["forks_count"] for repo in repos),
+        "stars": sum(repo["stargazers_count"] for repo in all_public),
+        "forks": sum(repo["forks_count"] for repo in all_public),
         "repos": len(repos),
+        "public_repos": len(all_public),
         "years_active": years_active,
         "total_year": sum(cnt for _, cnt in series_year),
         "current_streak": current_streak,
@@ -349,7 +351,7 @@ def render_overview(data: dict, dark: bool, compact: bool) -> str:
         + rect(142, 38, 1, 50, t["border"])
         + txt(162, 64, f"{data['forks']:,}", 30, t["ink"], weight=700, mono=True)
         + txt(162, 84, "Forks", 12, t["muted"], weight=500)
-        + txt(16, 105, f"Across {data['repos']} original public repositories", 11, t["muted"])
+        + txt(16, 105, f"Across {data.get('public_repos', data['repos'])} public repositories", 11, t["muted"])
     )
 
     # Card 2: Release Downloads
