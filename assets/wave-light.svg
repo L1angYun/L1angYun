@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="80" viewBox="0 120 1280 80" role="img" aria-label="波纹">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset="0.55" stop-color="#F4F7FD"/>
+    <stop offset="1" stop-color="#EDF3FB"/>
+  </linearGradient>
+  <linearGradient id="nameGrad" x1="0" y1="0" x2="1" y2="0.25">
+    <stop offset="0" stop-color="#0B1220"/>
+    <stop offset="0.48" stop-color="#0891B2"/>
+    <stop offset="1" stop-color="#7C3AED"/>
+  </linearGradient>
+  <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#0891B2" stop-opacity="0"/>
+    <stop offset="0.5" stop-color="#0891B2" stop-opacity="1"/>
+    <stop offset="0.8" stop-color="#7C3AED" stop-opacity="0.9"/>
+    <stop offset="1" stop-color="#DB2777" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="lineGradV" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#0891B2" stop-opacity="0"/>
+    <stop offset="0.45" stop-color="#0891B2" stop-opacity="0.65"/>
+    <stop offset="0.55" stop-color="#7C3AED" stop-opacity="0.65"/>
+    <stop offset="1" stop-color="#DB2777" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#0891B2" stop-opacity="0"/>
+    <stop offset="0.3" stop-color="#0891B2" stop-opacity="1"/>
+    <stop offset="0.68" stop-color="#7C3AED" stop-opacity="1"/>
+    <stop offset="1" stop-color="#DB2777" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="shineGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#0891B2" stop-opacity="0"/>
+    <stop offset="0.5" stop-color="#0891B2" stop-opacity="0.75"/>
+    <stop offset="1" stop-color="#0891B2" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="glowCyan" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#0891B2" stop-opacity="0.42"/>
+    <stop offset="0.55" stop-color="#0891B2" stop-opacity="0.10"/>
+    <stop offset="1" stop-color="#0891B2" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="glowViolet" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#7C3AED" stop-opacity="0.40"/>
+    <stop offset="0.55" stop-color="#7C3AED" stop-opacity="0.09"/>
+    <stop offset="1" stop-color="#7C3AED" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="glowPink" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#DB2777" stop-opacity="0.30"/>
+    <stop offset="1" stop-color="#DB2777" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="orbGrad" cx="0.33" cy="0.28" r="0.85">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+    <stop offset="0.18" stop-color="#0891B2" stop-opacity="0.95"/>
+    <stop offset="0.62" stop-color="#7C3AED" stop-opacity="0.85"/>
+    <stop offset="1" stop-color="#DB2777" stop-opacity="0.55"/>
+  </radialGradient>
+  <radialGradient id="orbHalo" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#7C3AED" stop-opacity="0.55"/>
+    <stop offset="0.6" stop-color="#7C3AED" stop-opacity="0.12"/>
+    <stop offset="1" stop-color="#7C3AED" stop-opacity="0"/>
+  </radialGradient>
+  <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+    <circle cx="1.2" cy="1.2" r="1.15" fill="#64748B" fill-opacity="0.16"/>
+  </pattern>
+</defs>
+<style>
+  .float { animation: float 9s ease-in-out infinite; }
+  .float2 { animation: float2 12s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-7px) } }
+  @keyframes float2 { 0%,100% { transform: translateY(-4px) } 50% { transform: translateY(5px) } }
+  .tw { animation: tw 5s ease-in-out infinite; }
+  @keyframes tw { 0%,100% { opacity:.35 } 50% { opacity:1 } }
+  @media (prefers-reduced-motion: reduce) { .float,.float2,.tw { animation: none } }
+</style>
+<circle cx="200" cy="220" r="260" fill="url(#glowCyan)" opacity="0.5"/>
+<circle cx="1100" cy="210" r="260" fill="url(#glowViolet)" opacity="0.5"/>
+<circle cx="150" cy="46" r="1.6" fill="#0891B2" fill-opacity="0.75" class="tw" style="animation-delay:0.00s"/><circle cx="248" cy="120" r="1.1" fill="#0891B2" fill-opacity="0.75" class="tw" style="animation-delay:0.70s"/><circle cx="1058" cy="52" r="1.4" fill="#0891B2" fill-opacity="0.75" class="tw" style="animation-delay:1.40s"/><circle cx="1160" cy="104" r="1.0" fill="#0891B2" fill-opacity="0.75" class="tw" style="animation-delay:2.10s"/><circle cx="980" cy="150" r="1.2" fill="#0891B2" fill-opacity="0.75" class="tw" style="animation-delay:2.80s"/><circle cx="300" cy="60" r="1.0" fill="#0891B2" fill-opacity="0.75" class="tw" style="animation-delay:3.50s"/>
+<g class="float"><path d="M -40 172 C 180 128, 360 196, 560 168 S 940 118, 1130 160 S 1290 186, 1340 176 L 1340 210 L -40 210 Z" fill="#0891B2" fill-opacity="0.10"/></g>
+<g class="float2"><path d="M -40 190 C 220 158, 420 206, 640 184 S 1010 154, 1240 186 L 1340 196 L 1340 210 L -40 210 Z" fill="#7C3AED" fill-opacity="0.12"/></g>
+<rect x="0" y="198" width="1280" height="2" fill="url(#lineGradV)" opacity="0.8"/>
+</svg>
