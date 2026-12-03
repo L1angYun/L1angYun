@@ -12,27 +12,27 @@ S = .8
 _first = next((c for c in range(53) if any(d["c"] for d in CAL[c])), 33)
 C0 = max(0, min(_first - 3, 53 - 20))
 NCOL = 53 - C0
-UNIT = min(30.0, 832 / (NCOL + 3.75))
-AX, AY = UNIT, UNIT * .162            # one week along the platform
-BX, BY = -UNIT * .535, UNIT * .478    # one day across it
-HMAX = min(150.0, 30 + UNIT * 4.2)
-OX = (W - (NCOL * AX - 7 * BX)) / 2 - 7 * BX
-OY = 74 + HMAX
-H = round(OY + NCOL * AY + 7 * BY + 56)
 SPAN = "365 DAYS" if C0 == 0 else f"LAST {NCOL} WEEKS"
-
-
-def P(c: float, r: float, z: float = 0.0):
-    c -= C0
-    return OX + c * AX + r * BX, OY + c * AY + r * BY - z
 
 
 def pg(pts) -> str:
     return " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
 
 
-def terrain(dark: bool) -> str:
-    s = stage(dark, H, "SKYLINE", SPAN, f"{TOTAL} CONTRIBUTIONS", glow=(700, 230, 460, 230, "glow2"))
+def terrain(dark: bool, w: int = W) -> str:
+    unit = min(30.0, (w - (168 if w >= 600 else 56)) / (NCOL + 3.75))
+    AX, AY = unit, unit * .162            # one week along the platform
+    BX, BY = -unit * .535, unit * .478    # one day across it
+    HMAX = min(150.0, 30 + unit * 4.2)
+    OX = (w - (NCOL * AX - 7 * BX)) / 2 - 7 * BX
+    OY = 74 + HMAX
+    H = round(OY + NCOL * AY + 7 * BY + 56)
+
+    def P(c: float, r: float, z: float = 0.0):
+        c -= C0
+        return OX + c * AX + r * BX, OY + c * AY + r * BY - z
+
+    s = stage(dark, H, "SKYLINE", SPAN, f"{TOTAL} CONTRIBUTIONS", glow=(w * .7, 230, w * .46, 230, "glow2"), w=w)
     t, o, R = s["t"], s["o"], rng(365)
     f4, f6 = font("Medium"), font("Semibold")
     cols = s["ramp"]
@@ -80,7 +80,7 @@ def terrain(dark: bool) -> str:
         m = CAL[c][0]["d"].month
         if m != seen and c > C0:
             x, y = P(c, 7.9)
-            o.append(f'<g transform="rotate({ang:.1f} {x:.1f} {y:.1f})">' + f4.text(CAL[c][0]["d"].strftime("%b").upper(), 8.4 if NCOL > 30 else 10, x, y + 9, t["mu"], "start", 1.4) + "</g>")
+            o.append(f'<g transform="rotate({ang:.1f} {x:.1f} {y:.1f})">' + f4.text(CAL[c][0]["d"].strftime("%b").upper(), 8.4 if NCOL > 30 or w < 600 else 10, x, y + 9, t["mu"], "start", 1.4) + "</g>")
             t0, t1 = P(c, 7.3), P(c, 7.7)
             o.append(f'<path d="M{t0[0]:.1f} {t0[1]:.1f}L{t1[0]:.1f} {t1[1]:.1f}" stroke="{t["mu"]}" opacity=".7"/>')
         seen = m
@@ -88,11 +88,11 @@ def terrain(dark: bool) -> str:
         px, py, d = peak
         lab = f"PEAK {d['c']} · {d['d'].strftime('%b %d').upper()}"
         lw = f6.width(lab, 9.5, 1.6) + 22
-        lx = min(W - lw - 30, px - lw / 2)
+        lx = max(24, min(w - lw - 24, px - lw / 2))
         o.append(f'<path d="M{px:.1f} {py - 4:.1f}V{py - 30:.1f}" stroke="{t["cyan"]}" stroke-width="1.2" stroke-dasharray="2 3"/><circle cx="{px:.1f}" cy="{py:.1f}" r="3" fill="{t["cyan"]}"/>'
                  f'<path d="{cham(lx, py - 52, lw, 22, 6, tr=False, bl=False)}" fill="{t["bg0"]}" stroke="{t["gold"]}"/>' + f6.text(lab, 9.5, lx + 11, py - 37, t["gold"], "start", 1.6))
         for _ in range(16):
-            o.append(f'<circle class="mote" style="animation-delay:-{R() * 6:.1f}s;animation-duration:{4 + R() * 4:.1f}s" cx="{px + (R() - .5) * 150:.1f}" cy="{py + 10 + R() * 70:.1f}" r="{1 + R() * 1.4:.1f}" fill="{t["cyan"]}"/>')
+            o.append(f'<circle class="mote" style="animation-delay:-{R() * 6:.1f}s;animation-duration:{4 + R() * 4:.1f}s" cx="{px + (R() - .5) * min(150, w * .3):.1f}" cy="{py + 10 + R() * 70:.1f}" r="{1 + R() * 1.4:.1f}" fill="{t["cyan"]}"/>')
     s["style"] += (".mote{animation:mo 6s linear infinite}@keyframes mo{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-120px);opacity:0}}"
                    f".sweep{{animation:sw 7s ease-in-out infinite}}@keyframes sw{{0%,100%{{opacity:0}}50%{{opacity:{.34 if dark else .5}}}}}"
                    f".scan{{animation:sc 9s linear infinite}}@keyframes sc{{0%{{transform:translate(0,0);opacity:0}}6%{{opacity:1}}94%{{opacity:1}}100%{{transform:translate({NCOL * AX:.0f}px,{NCOL * AY:.0f}px);opacity:0}}}}")

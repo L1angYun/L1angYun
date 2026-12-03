@@ -37,16 +37,18 @@ def main() -> None:
     import scene
     import terrain
 
-    for dark in (False, True):
-        sfx = "-dark" if dark else ""
-        common.write(f"title{sfx}.svg", scene.banner("anime", dark))
-        common.write(f"card{sfx}.svg", card.card(dark))
-        common.write(f"skyline{sfx}.svg", terrain.terrain(dark))
-        common.write(f"galaxy{sfx}.svg", panels.galaxy(dark))
-        common.write(f"ridges{sfx}.svg", panels.ridges(dark))
-        common.write(f"arcade{sfx}.svg", arcade.arcade(dark))
-        for name in config.LINKS:
-            common.write(f"link-{name.lower().replace('.', '')}{sfx}.svg", card.link(name, dark))
+    for mobile in (False, True):          # phones get their own layouts (see the <source media> lines in README.md)
+        w = 420 if mobile else 1000
+        for dark in (False, True):
+            sfx = ("-mobile" if mobile else "") + ("-dark" if dark else "")
+            common.write(f"title{sfx}.svg", scene.banner("anime", dark, w, 260 if mobile else 330))
+            common.write(f"card{sfx}.svg", card.card(dark, mobile))
+            common.write(f"skyline{sfx}.svg", terrain.terrain(dark, w))
+            common.write(f"galaxy{sfx}.svg", panels.galaxy(dark, w))
+            common.write(f"ridges{sfx}.svg", panels.ridges(dark, w))
+            common.write(f"arcade{sfx}.svg", arcade.arcade(dark, w))
+            for name in config.LINKS:
+                common.write(f"link-{name.lower().replace('.', '')}{sfx}.svg", card.link(name, dark, mobile))
     print(f"rendered {common.TOTAL} contributions over {common.ACTIVE_DAYS} active days -> {common.OUT.relative_to(ROOT)}")
 
 

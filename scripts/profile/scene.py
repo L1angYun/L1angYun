@@ -61,6 +61,7 @@ def paint(skin: str, dark: bool, w: float, h: float, pre: str = "s", title: bool
     p = PAL[(skin, dark)]
     R = rng(20261203)
     hz = h * hz_frac
+    sc = max(.55, min(1.0, w / 1000))         # size of clouds / trees relative to the canvas
     mx, my, mr = w * .775, h * .36, h * (.15 if skin == "anime" else .17)
     weather, seas = weather_kind(), season()
     o: list[str] = []
@@ -103,7 +104,7 @@ def paint(skin: str, dark: bool, w: float, h: float, pre: str = "s", title: bool
     # ---- clouds (light) / weather clouds
     n_cl = {"clear": 2, "cloudy": 6, "mist": 4, "rain": 6, "snow": 5}[weather] + (2 if not dark else 0)
     for i in range(n_cl):
-        cx_, cy_, cw_ = R() * w, h * (.08 + R() * .3), 60 + R() * 110
+        cx_, cy_, cw_ = R() * w, h * (.08 + R() * .3), (60 + R() * 110) * sc
         o.append(f'<g class="{pre}dr" style="animation-delay:-{R() * 60:.0f}s" opacity="{(.5 if not dark else .1) + R() * (.2 if not dark else .08):.2f}">'
                  f'<rect x="{cx_:.0f}" y="{cy_:.0f}" width="{cw_:.0f}" height="{9 if skin == "minimal" else 7}" rx="4.5" fill="{p["cloud"]}"/>'
                  f'<rect x="{cx_ + cw_ * .18:.0f}" y="{cy_ - 6:.0f}" width="{cw_ * .5:.0f}" height="8" rx="4" fill="{p["cloud"]}"/></g>')
@@ -163,9 +164,9 @@ def paint(skin: str, dark: bool, w: float, h: float, pre: str = "s", title: bool
     cab_x = w * .2
     for x in range(4, int(lw_ * .72), 11):
         if abs(x - cab_x) > 26:
-            o.append(pine(x + R() * 5, hill_l(x) + 3, (12 + R() * 12) if small_pines else (20 + R() * 22)))
+            o.append(pine(x + R() * 5, hill_l(x) + 3, (12 + R() * 12) if small_pines else (20 + R() * 22) * sc))
     for x in range(int(w - rw_ * .86), int(w), 11):
-        o.append(pine(x + R() * 5, hill_r(x) + 3, 20 + R() * 24))
+        o.append(pine(x + R() * 5, hill_r(x) + 3, (20 + R() * 24) * sc))
     cy_ = hill_l(cab_x) + 2
     lit = COMMITTED_TODAY
     o.append(f'<path d="M{cab_x - 15:.1f} {cy_ - 12:.1f}L{cab_x:.1f} {cy_ - 25:.1f}L{cab_x + 15:.1f} {cy_ - 12:.1f}Z" fill="{p["fg"]}"/><rect x="{cab_x - 12:.1f}" y="{cy_ - 13:.1f}" width="24" height="14" fill="{p["fg"]}"/>'
@@ -188,14 +189,15 @@ def paint(skin: str, dark: bool, w: float, h: float, pre: str = "s", title: bool
     # ---- title (anime finish: a game's title screen)
     if title and skin == "anime":
         f7, f4 = font("Bold"), font("Medium")
-        sz = h * .2
+        sz = min(h * .2, w * .112)
         o.append(f'<path d="{f7.d(LOGIN, sz, w * .062, h * .4, ls=1)}" fill="{p["fg"] if dark else "#ffffff"}" opacity=".35" transform="translate(0 3)"/>' + f7.text(LOGIN, sz, w * .062, h * .4, p["ink"], "start", 1))
         wname = {"clear": "CLEAR", "cloudy": "OVERCAST", "mist": "HAZE", "rain": "RAIN", "snow": "SNOW"}[weather]
         sub = f"{config.CITY.upper()}  ·  {moon_name().upper() if dark else 'DAWN'}" + (f"  ·  {wname} {WEATHER['temp']}°C" if WEATHER else "")
-        o.append(f'<rect x="{w * .064:.1f}" y="{h * .455:.1f}" width="34" height="2" fill="{p["acc"]}"/>' + f4.text(sub, 10.5, w * .064, h * .455 + 22, p["ink"], "start", 2.6, 'opacity=".85"'))
+        o.append(f'<rect x="{w * .064:.1f}" y="{h * .455:.1f}" width="34" height="2" fill="{p["acc"]}"/>' + f4.text(sub, min(10.5, 10.5 * (w * .86) / max(1, f4.width(sub, 10.5, 2.6))), w * .064, h * .455 + 22, p["ink"], "start", 2.6 * min(1, w / 700), 'opacity=".85"'))
         for (x, y, sx, sy) in [(18, 18, 1, 1), (w - 18, 18, -1, 1), (18, h - 18, 1, -1), (w - 18, h - 18, -1, -1)]:
             o.append(f'<path d="M{x} {y + sy * 18}V{y}H{x + sx * 18}" fill="none" stroke="{p["acc"]}" stroke-width="1.6"/>')
-        o.append(f4.text(config.COORDS, 9.5, w - 44, 37, p["mu"], "end", 2.4))
+        if w >= 600:
+            o.append(f4.text(config.COORDS, 9.5, w - 44, 37, p["mu"], "end", 2.4))
 
     style = (f".{pre}tw{{animation:{pre}tw 4s ease-in-out infinite}}@keyframes {pre}tw{{50%{{opacity:.05}}}}"
              f".{pre}gl{{animation:{pre}gl 3.6s ease-in-out infinite}}@keyframes {pre}gl{{50%{{opacity:.08}}}}"

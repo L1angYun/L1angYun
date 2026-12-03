@@ -1,37 +1,49 @@
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/title-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="./assets/v2/title-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/title-dark.svg">
   <img src="./assets/v2/title.svg" width="100%" alt="L1angYun · a lake that follows the real moon phase, today's weather in Zhenjiang, and whether I committed today">
 </picture>
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/card-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="./assets/v2/card-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/card-dark.svg">
   <img src="./assets/v2/card.svg" width="100%" alt="Profile card: contributions, stars, downloads, releases, languages and the last 26 weeks of activity">
 </picture>
 
 <p align="center">
-  <a href="https://steamcommunity.com/profiles/76561198842128656/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/link-steam-dark.svg"><img src="./assets/v2/link-steam.svg" width="31%" alt="Steam"></picture></a>
+  <a href="https://steamcommunity.com/profiles/76561198842128656/"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/link-steam-mobile-dark.svg"><source media="(max-width: 600px)" srcset="./assets/v2/link-steam-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/link-steam-dark.svg"><img src="./assets/v2/link-steam.svg" width="30%" alt="Steam"></picture></a>
   &nbsp;
-  <a href="https://space.bilibili.com/43728763"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/link-bilibili-dark.svg"><img src="./assets/v2/link-bilibili.svg" width="31%" alt="bilibili"></picture></a>
+  <a href="https://space.bilibili.com/43728763"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/link-bilibili-mobile-dark.svg"><source media="(max-width: 600px)" srcset="./assets/v2/link-bilibili-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/link-bilibili-dark.svg"><img src="./assets/v2/link-bilibili.svg" width="30%" alt="bilibili"></picture></a>
   &nbsp;
-  <a href="https://l1angyun.itch.io"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/link-itchio-dark.svg"><img src="./assets/v2/link-itchio.svg" width="31%" alt="itch.io"></picture></a>
+  <a href="https://l1angyun.itch.io"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/link-itchio-mobile-dark.svg"><source media="(max-width: 600px)" srcset="./assets/v2/link-itchio-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/link-itchio-dark.svg"><img src="./assets/v2/link-itchio.svg" width="30%" alt="itch.io"></picture></a>
 </p>
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/skyline-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="./assets/v2/skyline-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/skyline-dark.svg">
   <img src="./assets/v2/skyline.svg" width="100%" alt="Skyline: the contribution calendar as a 3D hologram">
 </picture>
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/galaxy-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="./assets/v2/galaxy-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/galaxy-dark.svg">
   <img src="./assets/v2/galaxy.svg" width="100%" alt="Galaxy: 365 stars, one per day, today at the core">
 </picture>
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/ridges-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="./assets/v2/ridges-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/ridges-dark.svg">
   <img src="./assets/v2/ridges.svg" width="100%" alt="Ridges: one line per week">
 </picture>
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/arcade-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="./assets/v2/arcade-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/arcade-dark.svg">
   <img src="./assets/v2/arcade.svg" width="100%" alt="Arcade: a ship clears the contribution calendar">
 </picture>

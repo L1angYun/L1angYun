@@ -34,30 +34,35 @@ def ramp(t: dict, dark: bool) -> list[str]:
     return [t["mu"], t["cyan"], t["cyan"], t["gold"], mix(t["gold"], "#ffffff", .5 if dark else 0)]
 
 
-def stage(dark: bool, h: int, title: str, sub: str, right: str, stars: bool = True, glow=None) -> dict:
-    """Backdrop + header. `glow` = (cx, cy, rx, ry, "glow1" | "glow2")."""
+def stage(dark: bool, h: int, title: str, sub: str, right: str, stars: bool = True, glow=None, w: int = W) -> dict:
+    """Backdrop + header. `glow` = (cx, cy, rx, ry, "glow1" | "glow2"). Narrow stages (phones) drop what does not fit."""
     t = T[dark]
+    pad = 50 if w >= 600 else 30
     R = rng(len(title) * 97 + h)
     f4, f7 = font("Medium"), font("Bold")
-    defs = [f'<clipPath id="clip"><rect width="{W}" height="{h}" rx="16"/></clipPath>',
+    defs = [f'<clipPath id="clip"><rect width="{w}" height="{h}" rx="16"/></clipPath>',
             '<filter id="soft" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>',
             '<filter id="big" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="30"/></filter>',
-            f'<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{W}" y2="{h}"><stop offset="0" stop-color="{t["bg0"]}"/><stop offset="1" stop-color="{t["bg1"]}"/></linearGradient>',
+            f'<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{w}" y2="{h}"><stop offset="0" stop-color="{t["bg0"]}"/><stop offset="1" stop-color="{t["bg1"]}"/></linearGradient>',
             f'<linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{t["line"]}" stop-opacity="{t["la"] * 1.6}"/><stop offset="1" stop-color="{t["line"]}" stop-opacity="0"/></linearGradient>']
-    o = [f'<rect width="{W}" height="{h}" fill="url(#bg)"/>']
+    o = [f'<rect width="{w}" height="{h}" fill="url(#bg)"/>']
     if glow:
         gx, gy, grx, gry, key = glow
         defs.append(f'<radialGradient id="g1"><stop offset="0" stop-color="{t[key]}" stop-opacity="{.5 if dark else .7}"/><stop offset="1" stop-color="{t[key]}" stop-opacity="0"/></radialGradient>')
         o.append(f'<ellipse cx="{gx}" cy="{gy}" rx="{grx}" ry="{gry}" fill="url(#g1)"/>')
     if stars:
-        for _ in range(70 if dark else 28):
-            o.append(f'<circle class="tw" style="animation-delay:-{R() * 5:.1f}s" cx="{n(R() * W)}" cy="{n(R() * h)}" r="{n(.5 + R())}" fill="{t["star"]}" opacity="{n(.12 + R() * (.5 if dark else .2), 2)}"/>')
+        for _ in range(round((70 if dark else 28) * max(.5, w / W))):
+            o.append(f'<circle class="tw" style="animation-delay:-{R() * 5:.1f}s" cx="{n(R() * w)}" cy="{n(R() * h)}" r="{n(.5 + R())}" fill="{t["star"]}" opacity="{n(.12 + R() * (.5 if dark else .2), 2)}"/>')
     tw = f7.width(title, 14, 2)
-    head = [f'<path d="M50 44l5 5l-5 5l-5 -5z" fill="{t["gold"]}"/>' + f7.text(title, 14, 64, 54, t["ink"], "start", 2) + f4.text(sub, 8.5, 76 + tw, 53, t["mu"], "start", 2.6)]
-    x0 = 76 + tw + f4.width(sub, 8.5, 2.6) + 14
-    head.append(f'<rect x="{x0:.0f}" y="48.5" width="{max(0, W - 80 - f4.width(right, 9.5, 2.4) - x0):.0f}" height="1" fill="url(#fade)"/>' + f4.text(right, 9.5, W - 50, 53, t["cyan"], "end", 2.4))
-    head += corners(t, h)
-    return dict(t=t, dark=dark, h=h, o=o, defs=defs, head=head, ramp=ramp(t, dark),
+    head = [f'<path d="M{pad} 44l5 5l-5 5l-5 -5z" fill="{t["gold"]}"/>' + f7.text(title, 14, pad + 14, 54, t["ink"], "start", 2)]
+    x0, rw = pad + 26 + tw, f4.width(right, 9.5, 2.4)
+    if x0 + f4.width(sub, 8.5, 2.6) + 24 + rw <= w - pad:           # the subtitle only when there is room for it
+        head.append(f4.text(sub, 8.5, x0, 53, t["mu"], "start", 2.6))
+        x0 += f4.width(sub, 8.5, 2.6) + 14
+        head.append(f'<rect x="{x0:.0f}" y="48.5" width="{max(0, w - pad - 30 - rw - x0):.0f}" height="1" fill="url(#fade)"/>')
+    head.append(f4.text(right, 9.5, w - pad, 53, t["cyan"], "end", 2.4))
+    head += corners(t, h, w)
+    return dict(t=t, dark=dark, h=h, w=w, o=o, defs=defs, head=head, ramp=ramp(t, dark),
                 style=".tw{animation:tw 4s ease-in-out infinite}@keyframes tw{50%{opacity:.06}}")
 
 
@@ -67,4 +72,4 @@ def corners(t: dict, h: int, w: int = W, inset: int = 20) -> list[str]:
 
 
 def finish(s: dict) -> str:
-    return svg(W, s["h"], f'<g clip-path="url(#clip)">{"".join(s["o"])}{"".join(s["head"])}</g>', s["style"], "".join(s["defs"]))
+    return svg(s["w"], s["h"], f'<g clip-path="url(#clip)">{"".join(s["o"])}{"".join(s["head"])}</g>', s["style"], "".join(s["defs"]))
