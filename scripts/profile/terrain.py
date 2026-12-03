@@ -49,6 +49,13 @@ def terrain(dark: bool, w: int = W) -> str:
     grid += "".join(f"M{P(C0, r)[0]:.1f} {P(C0, r)[1]:.1f}L{P(53, r)[0]:.1f} {P(53, r)[1]:.1f}" for r in range(8))
     o.append(f'<path d="{grid}" fill="none" stroke="{t["cyan"]}" stroke-opacity=".14" stroke-width=".7"/>')
 
+    # the back wall carries each week's total, like the shadow the columns would cast
+    wk = [sum(d["c"] for d in CAL[c] if not d["future"]) for c in range(53)]
+    wmax = max(wk[C0:]) or 1
+    wall = [P(c + .5, -.5, wk[c] / wmax * HMAX * .82) for c in range(C0, 53)]
+    o.append(f'<polygon points="{pg([P(C0 + .5, -.5)] + wall + [P(52.5, -.5)])}" fill="{t["cyan"]}" fill-opacity="{.1 if dark else .13}"/>'
+             f'<polyline points="{pg(wall)}" fill="none" stroke="{t["cyan"]}" stroke-opacity=".7" stroke-width="1.2" stroke-linejoin="round"/>')
+
     # a height scale on the back-left corner, so the columns can be read
     sx, sy = P(C0 - .5, -.5)
     marks = sorted({v for v in (10, 25, 50, CMAX) if v <= CMAX and (v == CMAX or CMAX - v >= CMAX * .18)})
@@ -66,7 +73,11 @@ def terrain(dark: bool, w: int = W) -> str:
         m = CAL[c][0]["d"].month
         if m != seen and c > C0:
             x, y = P(c, 8.05)
-            o.append(f'<g transform="rotate({ang:.1f} {x:.1f} {y:.1f})">' + f4.text(CAL[c][0]["d"].strftime("%b").upper(), 9 if slim else 10, x, y + 9, t["mu"], "start", 1.4) + "</g>")
+            mon = CAL[c][0]["d"].strftime("%b").upper()
+            msum = sum(d["c"] for col_ in CAL for d in col_ if not d["future"] and (d["d"].year, d["d"].month) == (CAL[c][0]["d"].year, m))
+            fs = 9 if slim else 10
+            o.append(f'<g transform="rotate({ang:.1f} {x:.1f} {y:.1f})">' + f4.text(mon, fs, x, y + 9, t["mu"], "start", 1.4)
+                     + (f6.text(str(msum), fs, x + f4.width(mon, fs, 1.4) + 6, y + 9, t["ink"], "start", .4) if msum and not slim else "") + "</g>")
             t0, t1 = P(c, 7.5), P(c, 7.85)
             o.append(f'<path d="M{t0[0]:.1f} {t0[1]:.1f}L{t1[0]:.1f} {t1[1]:.1f}" stroke="{t["mu"]}" opacity=".7"/>')
         seen = m
@@ -97,6 +108,12 @@ def terrain(dark: bool, w: int = W) -> str:
     o.append(f'<g class="sweep" fill="#fff" opacity="0">{"".join(tops)}</g>')
     if today:
         o.append(f'<circle cx="{today[0]:.1f}" cy="{today[1]:.1f}" r="5" fill="none" stroke="{t["ink"]}" stroke-width="1.5"><animate attributeName="r" values="4;16" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="2.2s" repeatCount="indefinite"/></circle>')
+    if today:
+        tw_ = f4.width("TODAY", 8.6, 1.4)
+        o.append(f'<path d="M{today[0]:.1f} {today[1] - 7:.1f}V{today[1] - 20:.1f}" stroke="{t["ink"]}" stroke-opacity=".7"/><rect x="{today[0] - tw_ / 2 - 6:.1f}" y="{today[1] - 35:.1f}" width="{tw_ + 12:.1f}" height="15" rx="3" fill="{t["bg0"]}" fill-opacity=".85" stroke="{t["ink"]}" stroke-opacity=".5"/>'
+                 + f4.text("TODAY", 8.6, today[0], today[1] - 24.4, t["ink"], "middle", 1.4))
+    o.append(f'<path d="M{(30 if slim else 50)} {H - 34}h14" stroke="{t["cyan"]}" stroke-opacity=".8" stroke-width="1.2"/>'
+             + f4.text(f"BACK WALL · WEEKLY TOTALS · BEST {wmax}" if not slim else f"WEEKLY TOTALS · BEST {wmax}", 8.6, (30 if slim else 50) + 20, H - 30.8, t["mu"], "start", 1.4))
     if peak:
         px, py, d = peak
         lab = f"PEAK {d['c']} · {d['d'].strftime('%b %d').upper()}"

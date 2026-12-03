@@ -32,10 +32,13 @@ def main() -> None:
     import arcade      # noqa: E402  these read the snapshot at import time
     import card
     import common
+    import companion
     import config
+    import dna
     import insights
     import panels
     import scene
+    import skills
     import terrain
 
     for mobile in (False, True):          # phones get their own layouts (see the <source media> lines in README.md)
@@ -50,6 +53,11 @@ def main() -> None:
             common.write(f"galaxy{sfx}.svg", panels.galaxy(dark, w))
             common.write(f"ridges{sfx}.svg", panels.ridges(dark, w))
             common.write(f"arcade{sfx}.svg", arcade.arcade(dark, w))
+            common.write(f"companion{sfx}.svg", companion.companion(dark, w))
+            common.write(f"skills{sfx}.svg", skills.skills(dark, w))
+            helix = dna.dna(dark, w)
+            if helix:                              # needs the commit history; without it yesterday's stays
+                common.write(f"dna{sfx}.svg", helix)
             for name in config.LINKS:
                 common.write(f"link-{name.lower().replace('.', '')}{sfx}.svg", card.link(name, dark, mobile))
     print(f"rendered {common.TOTAL} contributions over {common.ACTIVE_DAYS} active days -> {common.OUT.relative_to(ROOT)}")

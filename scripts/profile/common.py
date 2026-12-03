@@ -23,6 +23,9 @@ WEATHER = SNAP.get("weather")
 AVATAR = Path(SNAP["avatar"]) if SNAP.get("avatar") else None
 HOURS = (SNAP.get("habits") or {}).get("hours")              # commits per local hour, or None
 MIX = (SNAP.get("habits") or {}).get("mix")                  # {"commits", "prs", "issues"}, or None
+MATRIX = (SNAP.get("habits") or {}).get("matrix")            # commits per [weekday Mon..Sun][local hour], or None
+KINDS = (SNAP.get("habits") or {}).get("kinds")              # {"build": n, "fix": n, ...}, or None
+SEQ = (SNAP.get("habits") or {}).get("seq") or ""            # one letter per recent commit, oldest first
 LOGIN = STATS.get("login") or "L1angYun"
 BIO = (STATS.get("bio") or "").strip() or "Developer"          # the intro always mirrors the GitHub bio
 

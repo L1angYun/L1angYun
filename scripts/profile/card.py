@@ -7,7 +7,7 @@ import math
 
 from PIL import Image
 
-from common import (ACTIVE_DAYS, AVATAR, BIO, LANGS, LOGIN, STATS, STREAK, TODAY, TOTAL, WEEKS, fit, font, n, rng, svg)
+from common import (ACTIVE_DAYS, AVATAR, BIO, DAYS, LANGS, LOGIN, STATS, STREAK, TODAY, TOTAL, WEEKS, fit, font, n, rng, svg)
 from ui import T, cham
 
 
@@ -128,8 +128,11 @@ def card(dark: bool, mobile: bool = False) -> str:
 
     cw_ = 176 if mobile else 232                        # stat card width
     section(y0, "OVERVIEW", "LAST 12 MONTHS")
-    stats = [("commit", TOTAL, "", "CONTRIBUTIONS"), ("star", STATS["stars"], "", "STARS"),
-             ("down", STATS["downloads"], "", "DOWNLOADS"), ("tag", STATS["releases"], "", "RELEASES")]
+    week = sum(c for _, c in DAYS[-7:])
+    per = lambda a, b: n(a / b, 1) if b else "0"
+    stats = [("commit", TOTAL, f"+{week} / 7 DAYS", "CONTRIBUTIONS"), ("star", STATS["stars"], f"{STATS['repos']} REPOS", "STARS"),
+             ("down", STATS["downloads"], f"{round(STATS['downloads'] / max(1, STATS['releases']))} / RELEASE", "DOWNLOADS"),
+             ("tag", STATS["releases"], f"{per(STATS['releases'], STATS['repos'])} / REPO", "RELEASES")]
     for i, (ic, val, cn, en) in enumerate(stats):
         x, y = RX + (i % 2) * (cw_ + 12), y0 + 22 + (i // 2) * 92
         o.append(f'<path d="{cham(x, y, cw_, 80, 14, tr=False, bl=False)}" fill="{t["panel"]}" fill-opacity="{t["pa"]}" {line}/>')
@@ -140,6 +143,7 @@ def card(dark: bool, mobile: bool = False) -> str:
                  f'<path transform="translate({ix} {iy})" d="{ICONS[ic]}" fill="none" stroke="{t["ink"]}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>')
         o.append(f7.text(f"{val:,}", 28 if mobile else 34, x + (70 if mobile else 84), y + (45 if mobile else 47), t["ink"]))
         o.append(f4.text(en, 8.8 if mobile else 9.8, x + (71 if mobile else 85), y + 66, t["mu"], "start", 1.1 if mobile else 2))
+        o.append(f4.text(cn, 8 if mobile else 8.6, x + cw_ - 13, y + 18, t["cyan"] if i == 0 and week else t["mu"], "end", .8 if mobile else 1.3))
 
     section(y0 + 230, "LANGUAGES", "BY CODE SIZE")
     for i, (name, v) in enumerate(LANGS[:4]):
@@ -152,6 +156,8 @@ def card(dark: bool, mobile: bool = False) -> str:
         pct = f"{round(v * 100)}"
         o.append(f7.text(pct, 20, gx - 3, gy + 7, t["ink"], "middle") + f4.text("%", 9, gx - 3 + f7.width(pct, 20) / 2 + 2, gy + 7, t["mu"]))
         o.append(f6.text(name, 10 if mobile else 11, gx, gy + gr + 22, t["ink"], "middle", .6))
+        size = STATS["languages"].get(name, 0)
+        o.append(f4.text(f"{size / 1e6:.1f} MB" if size >= 1e6 else f"{size / 1e3:.0f} KB", 8.4, gx, gy + gr + 34, t["mu"], "middle", .8))
 
     nwk = 13 if mobile else 26
     section(y0 + 374, "ACTIVITY", f"LAST {nwk} WEEKS")

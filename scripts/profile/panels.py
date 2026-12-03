@@ -4,7 +4,9 @@ from __future__ import annotations
 import math
 
 import terrain
-from common import ACTIVE_DAYS, CAL, CMAX, DAYS, TOTAL, curve, font, level, rng
+import datetime as dt
+
+from common import ACTIVE_DAYS, CAL, CMAX, DAYS, PEAK_DAY, STATS, TOTAL, curve, font, level, rng
 from ui import W, finish, stage
 
 
@@ -28,11 +30,12 @@ def galaxy(dark: bool, w: int = W) -> str:
         ang, rad = spot(int(R() * arms), f, (R() - .5) * (.9 - .5 * f), 14 + (R() - .5) * 34)
         dust.append(f'<circle cx="{rad * math.cos(ang):.1f}" cy="{rad * math.sin(ang):.1f}" r="{.5 + R() * .7:.1f}" opacity="{.12 + R() * .35:.2f}"/>')
     spin.append(f'<g fill="{t["ink"]}">{"".join(dust)}</g>')
-    glow, stars, here = [], [], (0.0, 0.0)
+    glow, stars, here, pos = [], [], (0.0, 0.0), {}
     for i, (d, c) in enumerate(DAYS):
         ang, rad = spot(i, 1 - i / 364, (R() - .5) * .16, 30 + (R() - .5) * 10)     # today at the core, a year ago on the rim
         x, y = rad * math.cos(ang), rad * math.sin(ang)
         here = (x, y)
+        pos[d] = (x, y)
         if not c:
             stars.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.1" fill="{t["mu"]}" opacity=".55"/>')
             continue
@@ -40,11 +43,49 @@ def galaxy(dark: bool, w: int = W) -> str:
         glow.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rr * 2.6:.1f}" fill="{col}" opacity=".3"/>')
         tw = f'class="tw" style="animation-delay:-{R() * 4:.1f}s" ' if i % 4 == 0 else ""
         stars.append(f'<circle {tw}cx="{x:.1f}" cy="{y:.1f}" r="{rr:.1f}" fill="{col}"/><circle cx="{x:.1f}" cy="{y:.1f}" r="{rr * .42:.1f}" fill="#ffffff" opacity=".85"/>')
+    f4, f6 = font("Medium"), font("Semibold")
+
+    def upright(x: float, y: float, inner: str) -> str:      # labels ride the rotation but stay level
+        return (f'<g transform="translate({x:.1f} {y:.1f})"><g><animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="150s" repeatCount="indefinite"/>{inner}</g></g>')
+
+    # the longest streak, joined up into a constellation
+    lines = []
+    try:
+        a, b = (dt.date.fromisoformat(x) for x in STATS["longest_range"])
+        run = [pos[a + dt.timedelta(days=k)] for k in range((b - a).days + 1) if a + dt.timedelta(days=k) in pos]
+    except Exception:  # noqa: BLE001
+        run = []
+    if len(run) >= 3:
+        # consecutive days sit on different arms, so join each arm's stars: three strands of one constellation
+        for arm in range(arms):
+            pts = run[arm::arms]
+            if len(pts) >= 2:
+                lines.append(f'<path d="M{"L".join(f"{x:.1f} {y:.1f}" for x, y in pts)}" fill="none" stroke="{t["gold"]}" stroke-opacity=".75" stroke-width="1" stroke-dasharray="1 3" stroke-linecap="round"/>')
+        mx, my_ = max(run, key=lambda q: q[0] ** 2 + q[1] ** 2)
+        lab = f"LONGEST STREAK · {STATS['longest_streak']}D"
+        lines.append(upright(mx, my_, f6.text(lab, 8.8, 12 * k, -10 * k, t["gold"], "start", 1.4)))
+    spin.append("".join(lines))
     spin.append(f'<g filter="url(#soft)">{"".join(glow)}</g>{"".join(stars)}')
+    if PEAK_DAY[1] and PEAK_DAY[0] in pos:                     # the brightest star gets a name
+        bx, by = pos[PEAK_DAY[0]]
+        lab = f"{PEAK_DAY[0].strftime('%b %d').upper()} · {PEAK_DAY[1]}"
+        spin.append(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{13 * k:.1f}" fill="none" stroke="{t["gold"]}" stroke-width="1.2" stroke-dasharray="3 3"/>'
+                    + ("" if slim else upright(bx, by, f'<path d="M{9 * k:.1f} {9 * k:.1f}l{9 * k:.1f} {9 * k:.1f}h{f6.width(lab, 8.8, 1.4) + 6:.1f}" fill="none" stroke="{t["gold"]}" stroke-opacity=".8"/>' + f6.text(lab, 8.8, 21 * k, 15 * k, t["ink"], "start", 1.4))))
     spin.append(f'<circle cx="{here[0]:.1f}" cy="{here[1]:.1f}" r="6" fill="none" stroke="{t["cyan"]}" stroke-width="1.6"><animate attributeName="r" values="5;18" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="2.2s" repeatCount="indefinite"/></circle>')
     o.append(f'<circle cx="{cx}" cy="{cy}" r="{100 if slim else 150}" fill="url(#core)"/>')
+    for months in (3, 6, 9):                                 # how far out is how long ago
+        rr_ = rmax * (months / 12) ** .78 + 30
+        o.append(f'<circle cx="{cx}" cy="{cy}" r="{rr_:.1f}" fill="none" stroke="{t["line"]}" stroke-opacity="{t["la"] * .9:.3f}" stroke-dasharray="2 7"/>')
+        if not slim:
+            lab = f"{months} MONTHS AGO"
+            lx = cx - rr_ * math.cos(math.radians(24))
+            ly = cy + rr_ * math.sin(math.radians(24))
+            o.append(f'<rect x="{lx - font("Medium").width(lab, 8.2, 1.4) / 2 - 5:.1f}" y="{ly - 7:.1f}" width="{font("Medium").width(lab, 8.2, 1.4) + 10:.1f}" height="13" fill="url(#bg)"/>' + font("Medium").text(lab, 8.2, lx, ly + 3, t["mu"], "middle", 1.4))
     o.append(f'<g transform="translate({cx} {cy})"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="150s" repeatCount="indefinite"/>{"".join(spin)}</g></g>')
     o.append(f'<circle cx="{cx}" cy="{cy}" r="20" fill="url(#core)" opacity=".7"/>')
+    s["defs"].append(f'<linearGradient id="comet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{t["ink"]}" stop-opacity="0"/><stop offset="1" stop-color="{t["ink"]}"/></linearGradient>')
+    o.append(f'<g opacity="0"><animateMotion dur="13s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.74;.84;1" calcMode="linear" path="M{w * .12:.0f} 92L{w * .5:.0f} {h * .62:.0f}" rotate="auto"/>'
+             f'<animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;.74;.78;.84;1" dur="13s" repeatCount="indefinite"/><rect x="-70" y="-.8" width="70" height="1.6" rx=".8" fill="url(#comet)"/></g>')
     if slim:
         o.append(font("Bold").text(f"{TOTAL:,}", 40, 30, h - 54, t["ink"], "start", -1.4) + font("Medium").text("TODAY AT THE CORE, A YEAR AGO ON THE RIM", 9, 31, h - 35, t["mu"], "start", 1.2))
     else:
@@ -62,7 +103,7 @@ def ridges(dark: bool, w: int = W) -> str:
     inset, lab_x, tail = (26, xl - 10, 0) if slim else (70, xl - 76, 60)     # tail: how far the flat ends run past the plot
     s["defs"].append(f'<linearGradient id="rg" gradientUnits="userSpaceOnUse" x1="{xl}" y1="0" x2="{xr}" y2="0"><stop offset="0" stop-color="{t["gold"]}"/><stop offset="1" stop-color="{t["cyan"]}"/></linearGradient>')
     dx = (xr - xl - 2 * inset) / 6
-    seen = None
+    seen, totals = None, []
     for j in range(ncol):
         c = c0 + j
         base = top + j * (bot - top) / max(1, ncol - 1)
@@ -86,6 +127,16 @@ def ridges(dark: bool, w: int = W) -> str:
         if m != seen:
             o.append(f4.text(CAL[c][0]["d"].strftime("%b").upper(), 9.5, lab_x, base + 3.4, t["mu"], "end", 1.6))
         seen = m
+        if sum(vals) and not slim:
+            totals.append((base, sum(vals)))
     for r, lab in enumerate("SMTWTFS"):
         o.append(f4.text(lab, 9.5, xl + inset + r * dx, h - 29, t["mu"], "middle", 1))
+    if totals:                                               # each active week's total, the best one in gold
+        best = max(v for _, v in totals)
+        tx0 = xr + tail + 10
+        o.append(f4.text("WEEK", 8.6, tx0 + 22, top - 20, t["mu"], "end", 1.6))
+        for base, v in totals:
+            hot = v == best
+            o.append((font("Semibold") if hot else f4).text(str(v), 8.8, tx0 + 22, base + 3.1, t["gold"] if hot else t["mu"], "end", .2)
+                     + f'<rect x="{tx0 + 28}" y="{base - 1.5}" width="{3 + 20 * v / best:.1f}" height="3" rx="1.5" fill="{t["gold"] if hot else t["cyan"]}" opacity="{1 if hot else .75}"/>')
     return finish(s)

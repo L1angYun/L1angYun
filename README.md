@@ -21,10 +21,24 @@
 </p>
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/companion-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="./assets/v2/companion-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/companion-dark.svg">
+  <img src="./assets/v2/companion.svg" width="100%" alt="Companion: a pixel creature whose mood follows my commits, and the quests it is waiting on">
+</picture>
+
+<picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/rhythm-mobile-dark.svg">
   <source media="(max-width: 600px)" srcset="./assets/v2/rhythm-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/rhythm-dark.svg">
-  <img src="./assets/v2/rhythm.svg" width="100%" alt="Rhythm: most active weekday, commits by hour of day, and the last 30 days">
+  <img src="./assets/v2/rhythm.svg" width="100%" alt="Rhythm: most active weekday, commits by hour of day, the last 30 days, and every weekday-hour slot">
+</picture>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/dna-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="./assets/v2/dna-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/dna-dark.svg">
+  <img src="./assets/v2/dna.svg" width="100%" alt="Commit DNA: one rung per commit, coloured by what the commit was about">
 </picture>
 
 <picture>
@@ -32,6 +46,13 @@
   <source media="(max-width: 600px)" srcset="./assets/v2/records-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/records-dark.svg">
   <img src="./assets/v2/records.svg" width="100%" alt="Records: ranks, busiest day / week / month, this year in commits, pull requests and issues, and the stack">
+</picture>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/v2/skills-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="./assets/v2/skills-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/skills-dark.svg">
+  <img src="./assets/v2/skills.svg" width="100%" alt="Skill tree: every language on its branch, placed by how much code there is">
 </picture>
 
 <picture>

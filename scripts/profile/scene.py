@@ -12,7 +12,7 @@ from __future__ import annotations
 import math
 
 import config
-from common import COMMITTED_TODAY, LOGIN, MOON, STREAK, WEATHER, font, mix, moon_name, n, rng, season, svg, weather_kind
+from common import COMMITTED_TODAY, LOGIN, MOON, STREAK, TODAY, WEATHER, font, mix, moon_name, n, rng, season, svg, weather_kind
 
 PAL = {
     ("anime", True): dict(sky=[(0, "#050918"), (.42, "#171c52"), (.72, "#48388a"), (.9, "#ad5f90"), (1, "#eb9c8a")],
@@ -192,12 +192,25 @@ def paint(skin: str, dark: bool, w: float, h: float, pre: str = "s", title: bool
         sz = min(h * .2, w * .112)
         o.append(f'<path d="{f7.d(LOGIN, sz, w * .062, h * .4, ls=1)}" fill="{p["fg"] if dark else "#ffffff"}" opacity=".35" transform="translate(0 3)"/>' + f7.text(LOGIN, sz, w * .062, h * .4, p["ink"], "start", 1))
         wname = {"clear": "CLEAR", "cloudy": "OVERCAST", "mist": "HAZE", "rain": "RAIN", "snow": "SNOW"}[weather]
-        sub = f"{config.CITY.upper()}  ·  {moon_name().upper() if dark else 'DAWN'}" + (f"  ·  {wname} {WEATHER['temp']}°C" if WEATHER else "")
+        lit_pct = round((1 - math.cos(2 * math.pi * MOON)) / 2 * 100)
+        sub = f"{config.CITY.upper()}  ·  {f'{moon_name().upper()} {lit_pct}%' if dark else 'DAWN'}" + (f"  ·  {wname} {WEATHER['temp']}°C" if WEATHER else "")
         o.append(f'<rect x="{w * .064:.1f}" y="{h * .455:.1f}" width="34" height="2" fill="{p["acc"]}"/>' + f4.text(sub, min(11, 11 * (w * .86) / max(1, f4.width(sub, 11, 2.6))), w * .064, h * .455 + 22, p["ink"], "start", 2.6 * min(1, w / 700), 'opacity=".85"'))
         for (x, y, sx, sy) in [(18, 18, 1, 1), (w - 18, 18, -1, 1), (18, h - 18, 1, -1), (w - 18, h - 18, -1, -1)]:
             o.append(f'<path d="M{x} {y + sy * 18}V{y}H{x + sx * 18}" fill="none" stroke="{p["acc"]}" stroke-width="1.6"/>')
         if w >= 600:
             o.append(f4.text(config.COORDS, 9.5, w - 44, 37, p["mu"], "end", 2.4))
+            doy, ylen = TODAY.timetuple().tm_yday, TODAY.replace(month=12, day=31).timetuple().tm_yday
+            o.append(f4.text(f"DAY {doy} / {ylen}", 9.5, w - 44, 53, p["mu"], "end", 2.4)
+                     + f'<rect x="{w - 44 - 96}" y="60" width="96" height="2" rx="1" fill="{p["mu"]}" opacity=".35"/><rect x="{w - 44 - 96}" y="60" width="{96 * doy / ylen:.1f}" height="2" rx="1" fill="{p["acc"]}"/>')
+            # the scene's own legend: what its moving parts stand for today
+            notes = [("LIGHT ON" if COMMITTED_TODAY else "LIGHT OFF", "COMMITTED TODAY" if COMMITTED_TODAY else "NO COMMIT YET"),
+                     ("BOAT OUT" if STREAK >= 2 else "BOAT IN", f"{STREAK}-DAY STREAK" if STREAK >= 2 else "NO STREAK")]
+            x = 44
+            for key, val in notes:
+                o.append(f4.text(key, 8.8, x, h - 31, p["win"], "start", 1.8))
+                x += f4.width(key, 8.8, 1.8) + 7
+                o.append(f4.text(val, 8.8, x, h - 31, "#ffffff", "start", 1.8, 'opacity=".72"'))
+                x += f4.width(val, 8.8, 1.8) + 22
 
     style = (f".{pre}tw{{animation:{pre}tw 4s ease-in-out infinite}}@keyframes {pre}tw{{50%{{opacity:.05}}}}"
              f".{pre}gl{{animation:{pre}gl 3.6s ease-in-out infinite}}@keyframes {pre}gl{{50%{{opacity:.08}}}}"

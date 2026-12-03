@@ -7,7 +7,7 @@ from __future__ import annotations
 import math
 
 import config
-from common import ACTIVE_DAYS, DAYS, HOURS, LANGS, MIX, PEAK_DAY, STATS, TOTAL, WEEKS, fit, font, n
+from common import ACTIVE_DAYS, CAL, DAYS, HOURS, LANGS, MATRIX, MIX, PEAK_DAY, STATS, TOTAL, fit, font, n
 from ui import W, cham, finish, stage
 
 DAY_NAMES = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
@@ -21,7 +21,9 @@ def _heading(s: dict, x: float, y: float, text: str) -> None:
 # ------------------------------------------------------------------ RHYTHM
 def rhythm(dark: bool, w: int = W) -> str:
     slim = w < 600
-    h = 524 if slim else 344
+    h0 = 524 if slim else 344                                       # the three dials; the heat grid goes below
+    grid = bool(MATRIX and sum(map(sum, MATRIX)))
+    h = h0 + ((134 if slim else 108) if grid else 0)
     s = stage(dark, h, "RHYTHM", "WHEN THE WORK HAPPENS", f"UTC{config.UTC_OFFSET:+d}", w=w)
     t, o = s["t"], s["o"]
     f4, f7 = font("Medium"), font("Bold")
@@ -30,13 +32,13 @@ def rhythm(dark: bool, w: int = W) -> str:
         col = [(30, 96), (222, 96), (30, 338)]                      # heading anchors: week, day, 30 days
         rc, rr = (112, 232), 56
         cc, r0, rl = (316, 236), 30, 40
-        bx0, bx1, by = 30, w - 30, h - 44
+        bx0, bx1, by = 30, w - 30, h0 - 44
     else:
         col = [(50, 96), (372, 96), (700, 96)]
         rc, rr = (226, 224), 74
         cc, r0, rl = (552, 226), 38, 52
-        bx0, bx1, by = 700, w - 50, h - 46
-        o.append(f'<path d="M350 92V{h - 40}M680 92V{h - 40}" {line}/>')
+        bx0, bx1, by = 700, w - 50, h0 - 46
+        o.append(f'<path d="M350 92V{h0 - 40}M680 92V{h0 - 40}" {line}/>')
 
     # ---- week: which days carry the year
     wd = STATS["weekdays"]
@@ -100,6 +102,39 @@ def rhythm(dark: bool, w: int = W) -> str:
         o.append(f'<rect x="{bx0 + i * step:.1f}" y="{by - bh:.1f}" width="{step - 2.6:.1f}" height="{bh:.1f}" rx="1.5" fill="{t["gold"] if hot else t["cyan"]}" opacity="{1 if c else .3}"/>')
     o.append(f'<rect x="{bx0}" y="{by + 4}" width="{bx1 - bx0 - 2.6:.1f}" height="1" fill="{t["line"]}" opacity="{t["la"]}"/>'
              + f4.text(last[0][0].strftime("%b %d").upper(), 9.2, bx0, by + 19, t["mu"], "start", 1.4) + f4.text("TODAY", 9.2, bx1 - 2.6, by + 19, t["cyan"], "end", 1.4))
+
+    # ---- every weekday x hour slot: where the two dials above meet
+    if grid:
+        mmax = max(map(max, MATRIX))
+        hot_d, hot_h = max(((d, hr) for d in range(7) for hr in range(24)), key=lambda dh: MATRIX[dh[0]][dh[1]])
+        busy = sum(1 for row in MATRIX for v in row if v)
+        y0 = h0 - 6
+        pad = 30 if slim else 50
+        o.append(f'<path d="M{pad} {y0 - 14}H{w - pad}" {line}/>')
+        _heading(s, pad, y0 + 6, "HOTTEST SLOT")
+        if slim:
+            o.append(f7.text(f"{DAY_NAMES[hot_d]} {hot_h:02d}:00", 15, w - pad, y0 + 11, t["gold"], "end", .5))
+            gx0, gx1, gy, ph, chh = pad + 16, w - pad, y0 + 28, 10.5, 8
+        else:
+            o.append(f7.text(f"{DAY_NAMES[hot_d]} {hot_h:02d}:00", 22, pad, y0 + 42, t["gold"], "start", .5)
+                     + f4.text(f"{mmax} COMMITS · {busy} OF 168 SLOTS USED", 9.2, pad + 1, y0 + 59, t["mu"], "start", 1.2))
+            gx0, gx1, gy, ph, chh = 372, w - pad, y0 - 2, 11, 8.5
+        cw = (gx1 - gx0) / 24
+        cells = []
+        for d in range(7):
+            o.append(f4.text(DAY_NAMES[d][0], 8.6, gx0 - 9, gy + d * ph + chh - 1.2, t["gold"] if d == hot_d else t["mu"], "middle"))
+            for hr in range(24):
+                v = MATRIX[d][hr]
+                x, y = gx0 + hr * cw, gy + d * ph
+                if not v:
+                    cells.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw - 2.6:.1f}" height="{chh}" rx="2" fill="{t["track"]}" fill-opacity="{t["ta"] * .8:.3f}"/>')
+                elif (d, hr) == (hot_d, hot_h):
+                    cells.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw - 2.6:.1f}" height="{chh}" rx="2" fill="{t["gold"]}"><animate attributeName="opacity" values="1;.45;1" dur="2.2s" repeatCount="indefinite"/></rect>')
+                else:
+                    cells.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw - 2.6:.1f}" height="{chh}" rx="2" fill="{t["cyan"]}" fill-opacity="{.22 + .78 * math.sqrt(v / mmax):.2f}"/>')
+        o.append("".join(cells))
+        for hr in range(0, 24, 3):
+            o.append(f4.text(f"{hr:02d}", 8.6, gx0 + hr * cw + (cw - 2.6) / 2, gy + 7 * ph + 9.5, t["gold"] if hr == hot_h else t["mu"], "middle", .4))
     return finish(s)
 
 
@@ -124,15 +159,16 @@ def records(dark: bool, w: int = W) -> str:
              ("DOWNLOADS", f"{STATS['downloads']:,}", STATS["downloads"], (50, 250, 1000, 3000)),
              ("RELEASES", str(STATS["releases"]), STATS["releases"], (1, 5, 15, 30)),
              ("LANGUAGES", str(STATS["lang_count"]), STATS["lang_count"], (2, 4, 8, 16))]
-    wi = max(range(52), key=lambda i: WEEKS[i])
+    cal_w = [sum(d["c"] for d in col if not d["future"]) for col in CAL]      # calendar weeks, as RIDGES and SKYLINE count them
+    wi = max(range(53), key=lambda i: cal_w[i])
     months: dict = {}
     for d, c in DAYS:
         months[(d.year, d.month)] = months.get((d.year, d.month), 0) + c
     (my, mm), mv = max(months.items(), key=lambda kv: kv[1])
     weekend = sum(c for d, c in DAYS if d.weekday() >= 5)
-    w0, w1 = DAYS[1 + wi * 7][0], DAYS[7 + wi * 7][0]
+    w0, w1 = CAL[wi][0]["d"], CAL[wi][6]["d"]
     bests = [("BUSIEST DAY", str(PEAK_DAY[1]), PEAK_DAY[0].strftime("%b %d").upper()),
-             ("BUSIEST WEEK", str(WEEKS[wi]), f"{w0.strftime('%b %d')} – {w1.strftime('%b %d')}".upper()),
+             ("BUSIEST WEEK", str(cal_w[wi]), f"{w0.strftime('%b %d')} – {w1.strftime('%b %d')}".upper()),
              ("BUSIEST MONTH", str(mv), f"{DAYS[0][0].replace(year=my, month=mm, day=1).strftime('%B %Y')}".upper()),
              ("PER ACTIVE DAY", n(TOTAL / max(1, ACTIVE_DAYS)), f"WEEKENDS {round(weekend * 100 / max(1, TOTAL))}%")]
     chips = [(x, "gold") for x in config.TOOLS] + [(nm, "cyan") for nm, _ in LANGS[4:7]]

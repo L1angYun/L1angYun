@@ -32,25 +32,48 @@ def weather(city: str) -> dict | None:
         return None
 
 
-def habits(login: str, since: str) -> dict:
-    """Commit hours (local time) and what the year's contributions are made of, from the search API.
+# what a commit is about, from its subject line: a conventional prefix if it has one, else its first verb
+KINDS = {
+    "build": "feat feature add adds added implement introduce create allow support enable initial init new make export install detect include enrich animate bind",
+    "fix": "fix fixes fixed bugfix hotfix handle repair correct resolve prevent guard avoid restore recover revert keep retain return",
+    "polish": "refactor perf polish style improve simplify clean cleanup optimize optimise shorten unify tidy rework tune tweak rename move reconcile round rebuild refresh",
+    "docs": "docs doc document readme guide changelog",
+    "test": "test tests testing verify",
+    "ship": "release publish chore ci build bump prepare merge deploy version update upgrade",
+}
+_KIND_OF = {w: k for k, ws in KINDS.items() for w in ws.split()}
 
-    Returns {} when the API cannot be reached; the panels then leave those parts out.
+
+def kind_of(subject: str) -> str:
+    import re
+    m = re.match(r"\s*([A-Za-z]+)", subject)
+    return _KIND_OF.get(m.group(1).lower(), "other") if m else "other"
+
+
+def habits(login: str, since: str) -> dict:
+    """When the commits happen (local time) and what they are about, plus the year's commit / PR / issue split.
+
+    Everything comes from the search API. Returns {} when it cannot be reached; the panels then leave those parts out.
     """
     out: dict = {}
     try:
-        hours, commits, page = [0] * 24, 0, 1
+        tz = dt.timezone(dt.timedelta(hours=config.UTC_OFFSET))
+        hours, matrix, kinds, seq, commits, page = [0] * 24, [[0] * 24 for _ in range(7)], {}, [], 0, 1
         while page <= 10:
             res = profile_stats.http_json("https://api.github.com/search/commits?q=" + urllib.parse.quote(f"author:{login} author-date:>={since}")
                                           + f"&sort=author-date&order=desc&per_page=100&page={page}")
             commits = res.get("total_count", commits)
             for it in res.get("items", []):
-                when = dt.datetime.fromisoformat(it["commit"]["author"]["date"].replace("Z", "+00:00"))
-                hours[when.astimezone(dt.timezone(dt.timedelta(hours=config.UTC_OFFSET))).hour] += 1
+                when = dt.datetime.fromisoformat(it["commit"]["author"]["date"].replace("Z", "+00:00")).astimezone(tz)
+                hours[when.hour] += 1
+                matrix[when.weekday()][when.hour] += 1                      # rows Mon..Sun
+                k = kind_of(it["commit"]["message"])
+                kinds[k] = kinds.get(k, 0) + 1
+                seq.append(k[0])
             if len(res.get("items", [])) < 100:
                 break
             page += 1
-        out["hours"] = hours
+        out.update(hours=hours, matrix=matrix, kinds=kinds, seq="".join(reversed(seq[:160])))   # seq: oldest -> newest
         count = lambda kind: profile_stats.http_json("https://api.github.com/search/issues?q=" + urllib.parse.quote(f"author:{login} type:{kind} created:>={since}") + "&per_page=1").get("total_count", 0)
         out["mix"] = {"commits": commits, "prs": count("pr"), "issues": count("issue")}
     except Exception as e:  # noqa: BLE001
