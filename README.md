@@ -13,9 +13,11 @@
 </picture>
 
 <p align="center">
-  <a href="https://steamcommunity.com/profiles/76561198842128656/"><img src="./assets/steam.svg" width="38%" alt="Steam Profile"></a>
+  <a href="https://steamcommunity.com/profiles/76561198842128656/"><img src="./assets/steam.svg" width="31%" alt="Steam Profile"></a>
   &nbsp;
-  <a href="https://space.bilibili.com/43728763"><img src="./assets/bilibili.svg" width="38%" alt="Bilibili Space"></a>
+  <a href="https://space.bilibili.com/43728763"><img src="./assets/bilibili.svg" width="31%" alt="Bilibili Space"></a>
+  &nbsp;
+  <a href="https://l1angyun.itch.io"><img src="./assets/itch.svg" width="31%" alt="itch.io Profile"></a>
 </p>
 
 <picture>
