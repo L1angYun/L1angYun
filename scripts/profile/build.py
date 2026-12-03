@@ -52,7 +52,7 @@ def main() -> None:
             common.write(f"skyline{sfx}.svg", terrain.terrain(dark, w))
             common.write(f"galaxy{sfx}.svg", panels.galaxy(dark, w))
             common.write(f"ridges{sfx}.svg", panels.ridges(dark, w))
-            common.write(f"arcade{sfx}.svg", arcade.arcade(dark, w))
+            common.write(f"breaker{sfx}.svg", arcade.arcade(dark, w))
             common.write(f"companion{sfx}.svg", companion.companion(dark, w))
             common.write(f"skills{sfx}.svg", skills.skills(dark, w))
             helix = dna.dna(dark, w)
