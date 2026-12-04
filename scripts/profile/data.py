@@ -91,5 +91,6 @@ def collect(cache: Path) -> dict:
     except Exception as e:  # noqa: BLE001  keep the previous download if there is one
         print(f"avatar download failed: {e}", file=sys.stderr)
     since = (dt.date.fromisoformat(stats["date"]) - dt.timedelta(days=364)).isoformat()
-    return {"stats": stats, "weather": weather(config.CITY), "avatar": str(avatar) if avatar.exists() else None,
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=config.UTC_OFFSET)))       # local time: the title painting follows it
+    return {"stats": stats, "weather": weather(config.CITY), "avatar": str(avatar) if avatar.exists() else None, "hour": now.hour + now.minute / 60,
             "habits": habits(stats["login"], since)}

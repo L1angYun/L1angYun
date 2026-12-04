@@ -26,6 +26,9 @@ MIX = (SNAP.get("habits") or {}).get("mix")                  # {"commits", "prs"
 MATRIX = (SNAP.get("habits") or {}).get("matrix")            # commits per [weekday Mon..Sun][local hour], or None
 KINDS = (SNAP.get("habits") or {}).get("kinds")              # {"build": n, "fix": n, ...}, or None
 SEQ = (SNAP.get("habits") or {}).get("seq") or ""            # one letter per recent commit, oldest first
+# local time of day (0..24) the artwork is drawn for; PROFILE_HOUR overrides it for previews
+HOUR = float(os.environ.get("PROFILE_HOUR") or SNAP.get("hour") or
+             (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=config.UTC_OFFSET)).hour) % 24
 LOGIN = STATS.get("login") or "L1angYun"
 BIO = (STATS.get("bio") or "").strip() or "Developer"          # the intro always mirrors the GitHub bio
 
