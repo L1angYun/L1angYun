@@ -12,7 +12,8 @@ from __future__ import annotations
 import math
 
 import config
-from common import COMMITTED_TODAY, LOGIN, MOON, STREAK, TODAY, WEATHER, font, mix, moon_name, n, rng, season, svg, weather_kind
+import ui
+from common import COMMITTED_TODAY, LOGIN, MOON, STREAK, TODAY, WEATHER, fit, font, mix, moon_name, n, rng, season, svg, weather_kind
 
 PAL = {
     ("anime", True): dict(sky=[(0, "#050918"), (.42, "#171c52"), (.72, "#48388a"), (.9, "#ad5f90"), (1, "#eb9c8a")],
@@ -63,11 +64,70 @@ def paint(skin: str, dark: bool, w: float, h: float, pre: str = "s", title: bool
     hz = h * hz_frac
     sc = max(.55, min(1.0, w / 1000))         # size of clouds / trees relative to the canvas
     mx, my, mr = w * .775, h * .36, h * (.15 if skin == "anime" else .17)
+    if w < 600:                               # phone: a smaller orb, up and to the right, clear of the name and its meta line
+        mx, my, mr = w * .8, h * .3, h * .13
+    anime_day = skin == "anime" and not dark
     weather, seas = weather_kind(), season()
     o: list[str] = []
+    # ---- title layout first: the stars, the glints and the boat have to keep clear of its text
+    lay = None
+    if title and skin == "anime":
+        f7, f4 = font("Bold"), font("Medium")
+        wide = w >= 600
+        L = 56 if wide else 30                # one inner frame: name, meta line and caption start here, the right block ends at w - L
+        sz = min(h * .2, w * .112)
+        ny = h * .4
+        name_w = f7.width(LOGIN, sz, 1)
+        wname = {"clear": "CLEAR", "cloudy": "OVERCAST", "mist": "HAZE", "rain": "RAIN", "snow": "SNOW"}[weather]
+        lit_pct = round((1 - math.cos(2 * math.pi * MOON)) / 2 * 100)
+        segs = [config.CITY.upper(), f"{moon_name().upper()} {lit_pct}%" if dark else "DAWN"] + ([f"{wname} {WEATHER['temp']}°C"] if WEATHER else [])
+        sep = "  ·  "
+        ty = ny + h * .055                    # accent tick under the name
+        sy_ = ty + 22                         # meta baseline
+        clear_orb = sy_ - 14 > my + mr or sy_ + 6 < my - mr
+        room = min(w - 2 * L, max(1.15 * name_w, (w - 2 * L) if clear_orb else mx - mr - L - 12))
+        lines = [sep.join(segs)]
+        if f4.width(lines[0], ui.MICRO, 2.0) > room and len(segs) > 1:      # would go under the floor: wrap the last segment
+            lines = [sep.join(segs[:-1]), segs[-1]]
+        msz = 11.0                            # tracking does not scale with the size, so step down instead of dividing
+        while msz > ui.MICRO and max(f4.width(ln, msz, 2.0) for ln in lines) > room:
+            msz = max(ui.MICRO, msz - .25)
+        lines = [fit(f4, ln, msz, room, 2.0) for ln in lines]
+        meta_end = L + 2 + max(f4.width(ln, sz_, 2.0) for ln, sz_ in lines)
+        small = 9.8
+        doy, ylen = TODAY.timetuple().tm_yday, TODAY.replace(month=12, day=31).timetuple().tm_yday
+        day_s = f"DAY {doy} / {ylen}"
+        keep = [(L - 4, sy_ - msz * .75 - 6, meta_end + 6, sy_ + 15 * (len(lines) - 1) + 9)]        # star-free boxes: (x0, y0, x1, y1)
+        if wide:
+            keep.append((w - L - max(96, f4.width(config.COORDS, small, 2.0), f4.width(day_s, small, 2.0)) - 7, 40 - small * .75 - 6, w - L + 7, 73))
+        # the scene's own legend: what its moving parts stand for today
+        notes = [("LIGHT ON" if COMMITTED_TODAY else "LIGHT OFF", "COMMITTED TODAY" if COMMITTED_TODAY else "NO COMMIT YET"),
+                 ("BOAT OUT" if STREAK >= 2 else "BOAT IN", f"{STREAK}-DAY STREAK" if STREAK >= 2 else "NO STREAK")]
+        csz, cls = (small, 1.6) if wide else (ui.MICRO, 1.1)
+        note_w = lambda nt: f4.width(nt[0], csz, cls) + 7 + f4.width(nt[1], csz, cls)
+        gap = 22 if wide else 14
+        rows = [notes] if sum(map(note_w, notes)) + gap <= w - 2 * L else [[nt] for nt in notes]
+        plate = None                          # (x, y, w, h) of the legend's plate; None when the legend is left out
+        if all(note_w(nt) <= w - 2 * L for nt in notes):
+            base = h - 36                     # last baseline: the plate's bottom stays 6px+ above the bottom bracket arms
+            by0 = base - 14 * (len(rows) - 1)
+            rw = max(sum(map(note_w, r)) + gap * (len(r) - 1) for r in rows)
+            plate = (L - 8, by0 - csz * .72 - 5, rw + 16, 14 * (len(rows) - 1) + csz * .72 + 10)
+        lay = True
+    hit = lambda x0, y0, x1, y1, bx: x0 < bx[2] and x1 > bx[0] and y0 < bx[3] and y1 > bx[1]
+    wet = (plate[0] - 4, plate[1] - 3, plate[0] + plate[2] + 4, plate[1] + plate[3] + 3) if lay and plate else None
+
+    def sky_at(y: float) -> str:              # the sky gradient's colour at height y
+        k = max(0.0, min(1.0, y / (hz + 2)))
+        st = p["sky"]
+        for (k0, c0), (k1, c1) in zip(st, st[1:]):
+            if k <= k1:
+                return mix(c0, c1, (k - k0) / (k1 - k0))
+        return st[-1][1]
     defs = [f'<linearGradient id="{pre}sky" x1="0" y1="0" x2="0" y2="1">' + "".join(f'<stop offset="{k}" stop-color="{c}"/>' for k, c in p["sky"]) + "</linearGradient>",
             f'<linearGradient id="{pre}lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{p["lake"][0]}"/><stop offset="1" stop-color="{p["lake"][1]}"/></linearGradient>',
-            f'<radialGradient id="{pre}glow"><stop offset="0" stop-color="{p["glow"]}" stop-opacity="{.5 if dark else .9}"/><stop offset=".4" stop-color="{p["glow"]}" stop-opacity=".16"/><stop offset="1" stop-color="{p["glow"]}" stop-opacity="0"/></radialGradient>',
+            (f'<radialGradient id="{pre}glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".5"/><stop offset=".45" stop-color="#ffd27a" stop-opacity=".5"/><stop offset=".7" stop-color="#ffd27a" stop-opacity=".17"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>' if anime_day else
+             f'<radialGradient id="{pre}glow"><stop offset="0" stop-color="{p["glow"]}" stop-opacity="{.5 if dark else .9}"/><stop offset=".4" stop-color="{p["glow"]}" stop-opacity=".16"/><stop offset="1" stop-color="{p["glow"]}" stop-opacity="0"/></radialGradient>'),
             f'<filter id="{pre}b8" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>',
             f'<filter id="{pre}b3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>',
             f'<clipPath id="{pre}lk"><rect x="0" y="{hz:.1f}" width="{w}" height="{h - hz:.1f}"/></clipPath>']
@@ -77,27 +137,41 @@ def paint(skin: str, dark: bool, w: float, h: float, pre: str = "s", title: bool
     if dark:
         for _ in range(int((130 if skin == "anime" else 46) * w / 1000)):
             sx, sy = R() * w, R() * hz * .86
-            if math.hypot(sx - mx, sy - my) < mr * 1.5:
+            if math.hypot(sx - mx, sy - my) < mr * 1.5 or (title and min(sx, w - sx) < 44 and sy < 44):      # not on the orb or the brackets
                 continue
-            o.append(f'<circle class="{pre}tw" style="animation-delay:-{R() * 5:.1f}s" cx="{sx:.1f}" cy="{sy:.1f}" r="{.4 + R() * (1.2 if R() < .9 else 2):.1f}" fill="{p["star"]}" opacity="{.25 + R() * .7:.2f}"/>')
+            star = f'<circle class="{pre}tw" style="animation-delay:-{R() * 5:.1f}s" cx="{sx:.1f}" cy="{sy:.1f}" r="{.4 + R() * (1.2 if R() < .9 else 2):.1f}" fill="{p["star"]}" opacity="{.25 + R() * .7:.2f}"/>'
+            if not (lay and any(hit(sx - 2, sy - 2, sx + 2, sy + 2, bx) for bx in keep)):                    # nor on the meta line / the coords block
+                o.append(star)
+        # the aurora spans the whole width and is eased out at both ends by a mask, so its blur never shows a vertical seam
+        if p["aurora"]:
+            defs.append(f'<linearGradient id="{pre}aue" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{w}" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".14" stop-color="#fff"/><stop offset=".42" stop-color="#fff"/>'
+                        f'<stop offset=".62" stop-color="#fff" stop-opacity=".45"/><stop offset=".8" stop-color="#fff" stop-opacity=".1"/><stop offset=".94" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+                        f'<mask id="{pre}aum" maskUnits="userSpaceOnUse" x="-80" y="-80" width="{w + 160}" height="{h + 160}"><rect x="-80" y="-80" width="{w + 160}" height="{h + 160}" fill="url(#{pre}aue)"/></mask>'
+                        f'<filter id="{pre}ba" filterUnits="userSpaceOnUse" x="-120" y="-80" width="{w + 240}" height="{h + 160}"><feGaussianBlur stdDeviation="9"/></filter>')
+            o.append(f'<g mask="url(#{pre}aum)">')
         for k, col in enumerate(p["aurora"]):
-            top = [(x, h * (.14 + .075 * k) + h * .06 * math.sin(x * .0052 + k * 1.9) + h * .03 * math.sin(x * .013 + k)) for x in range(-40, int(w * .7) + 41, 40)]
+            top = [(x, h * (.14 + .075 * k) + h * .06 * math.sin(x * .0052 + k * 1.9) + h * .03 * math.sin(x * .013 + k)) for x in range(-80, int(w) + 81, 40)]
             bot = [(x, y + h * (.2 + .04 * math.sin(x * .01 + k))) for x, y in reversed(top)]
             defs.append(f'<linearGradient id="{pre}au{k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{col}" stop-opacity="0"/><stop offset=".35" stop-color="{col}" stop-opacity="{.5 if skin == "anime" else .28}"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></linearGradient>')
-            o.append(f'<path class="{pre}au" style="animation-delay:-{k * 5}s" d="{_curve(top)}L{"L".join(f"{x:.1f} {y:.1f}" for x, y in bot)}Z" fill="url(#{pre}au{k})" filter="url(#{pre}b8)"/>')
+            o.append(f'<path class="{pre}au" style="animation-delay:-{k * 5}s" d="{_curve(top)}L{"L".join(f"{x:.1f} {y:.1f}" for x, y in bot)}Z" fill="url(#{pre}au{k})" filter="url(#{pre}ba)"/>')
+        if p["aurora"]:
+            o.append("</g>")
         if skin == "anime":
             defs.append(f'<linearGradient id="{pre}mt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>')
             o.append(f'<g class="{pre}met"><line x1="0" y1="0" x2="70" y2="24" stroke="url(#{pre}mt)" stroke-width="1.8" stroke-linecap="round"/></g>')
 
     # ---- sun / moon with the real phase
-    o.append(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="{mr * 3.4:.1f}" fill="url(#{pre}glow)"/>')
+    o.append(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="{mr * (2.2 if anime_day else 3.4):.1f}" fill="url(#{pre}glow)"/>')
     if dark:
         c2 = math.cos(2 * math.pi * MOON)
         right = MOON < .5
         k = abs(c2) * mr
         inner = (0 if c2 > 0 else 1) if right else (1 if c2 > 0 else 0)
-        o.append(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="{mr:.1f}" fill="{p["orb"]}" opacity=".13"/>'
+        limb = mix(sky_at(my), p["sky"][0][1], .35)          # the unlit side: the sky at the moon's height, darkened so it sits under the halo, plus a thin earthshine rim
+        o.append(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="{mr:.1f}" fill="{limb}" opacity=".8"/><circle cx="{mx:.1f}" cy="{my:.1f}" r="{mr - .4:.1f}" fill="none" stroke="#f4e7b8" stroke-opacity=".35" stroke-width=".8"/>'
                  f'<path d="M{mx:.1f} {my - mr:.1f}A{mr:.1f} {mr:.1f} 0 0 {1 if right else 0} {mx:.1f} {my + mr:.1f}A{k:.1f} {mr:.1f} 0 0 {inner} {mx:.1f} {my - mr:.1f}Z" fill="{p["orb"]}"/>')
+    elif anime_day:
+        o.append(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="{mr:.1f}" fill="#fff3c9" stroke="#ffe3a0"/>')
     else:
         o.append(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="{mr:.1f}" fill="{p["orb"]}"/>')
 
@@ -145,9 +219,14 @@ def paint(skin: str, dark: bool, w: float, h: float, pre: str = "s", title: bool
     for i in range(int(13 * (h - hz) / 90)):
         yy = hz + 6 + i * 6.5
         ww = mr * (1.9 - i * .11) * (.6 + R() * .5)
-        o.append(f'<rect class="{pre}gl" style="animation-delay:-{R() * 4:.1f}s" x="{mx - ww / 2 + (R() - .5) * 10:.1f}" y="{yy:.1f}" width="{max(6, ww):.1f}" height="2" rx="1" fill="{p["orb"]}" opacity="{.75 - i * .04:.2f}"/>')
+        gx = mx - ww / 2 + (R() - .5) * 10
+        gd = R() * 4
+        if not (wet and hit(gx, yy, gx + max(6, ww), yy + 2, wet)):          # glints stay out of the legend
+            o.append(f'<rect class="{pre}gl" style="animation-delay:-{gd:.1f}s" x="{gx:.1f}" y="{yy:.1f}" width="{max(6, ww):.1f}" height="2" rx="1" fill="{p["orb"]}" opacity="{.75 - i * .04:.2f}"/>')
     for _ in range(int(30 * w / 1000)):
-        o.append(f'<rect class="{pre}gl" style="animation-delay:-{R() * 4:.1f}s" x="{R() * w:.0f}" y="{hz + 8 + R() * (h - hz - 14):.0f}" width="{10 + R() * 30:.0f}" height="1.4" rx=".7" fill="{p["star"]}" opacity="{.14 if dark else .5}"/>')
+        gd, gx, gy, gw = R() * 4, R() * w, hz + 8 + R() * (h - hz - 14), 10 + R() * 30
+        if not (wet and hit(gx, gy, gx + gw, gy + 1.4, wet)):
+            o.append(f'<rect class="{pre}gl" style="animation-delay:-{gd:.1f}s" x="{gx:.0f}" y="{gy:.0f}" width="{gw:.0f}" height="1.4" rx=".7" fill="{p["star"]}" opacity="{.14 if dark else .5}"/>')
 
     # ---- foreground shores, pines, cabin, boat
     lw_, rw_ = w * .36, w * .24
@@ -173,11 +252,12 @@ def paint(skin: str, dark: bool, w: float, h: float, pre: str = "s", title: bool
              f'<rect x="{cab_x + 6:.1f}" y="{cy_ - 27:.1f}" width="4" height="9" fill="{p["fg"]}"/>')
     if lit:
         o.append(f'<circle class="{pre}wn" cx="{cab_x + 3:.1f}" cy="{cy_ - 6:.1f}" r="16" fill="{p["win"]}" opacity=".3" filter="url(#{pre}b3)"/><rect x="{cab_x:.1f}" y="{cy_ - 9:.1f}" width="6" height="6" fill="{p["win"]}"/>')
-        for i in range(3):
-            o.append(f'<circle class="{pre}sm" style="animation-delay:-{i * 1.7:.1f}s" cx="{cab_x + 8:.1f}" cy="{cy_ - 29:.1f}" r="3" fill="{p["mu"]}" opacity="0"/>')
-        o.append("".join(f'<rect class="{pre}gl" style="animation-delay:-{i * .8:.1f}s" x="{cab_x - 4 + i * 3:.1f}" y="{h - 14 + i * 4:.1f}" width="{14 - i * 3}" height="1.6" rx=".8" fill="{p["win"]}" opacity=".7"/>' for i in range(3)))
+        if w >= 600:                         # chimney smoke: three shrinking puffs that drift a little
+            o.append(f'<g class="{pre}sm">' + "".join(f'<circle cx="{cab_x + 8 - i * 2.6 - i * i * .7:.1f}" cy="{cy_ - 31 - i * 7.5:.1f}" r="{3.2 - i * .7:.1f}" fill="{p["mu"]}" opacity="{(.25, .18, .1)[i]}"/>' for i in range(3)) + "</g>")
     if STREAK >= 2:
         bx, by = w * .5, hz + (h - hz) * .42
+        if wet and plate[0] - 16 < bx < plate[0] + plate[2] + 16:             # the hull rides 8px+ above the legend's plate
+            by = max(hz + 8, min(by, plate[1] - 13))
         o.append(f'<g class="{pre}bob"><path d="M{bx - 13:.1f} {by:.1f}h26l-5 5h-16z" fill="{p["fg"]}"/><path d="M{bx:.1f} {by - 1:.1f}v-20l12 17z" fill="{p["orb"]}" opacity=".92"/><path d="M{bx - 1.5:.1f} {by - 1:.1f}v-16l-8 14z" fill="{p["orb"]}" opacity=".6"/></g>')
 
     # ---- weather particles
@@ -187,30 +267,36 @@ def paint(skin: str, dark: bool, w: float, h: float, pre: str = "s", title: bool
         o.append("".join(f'<circle class="{pre}sn" style="animation-delay:-{R() * 9:.1f}s;animation-duration:{7 + R() * 5:.1f}s" cx="{R() * w:.0f}" cy="{R() * h - h:.0f}" r="{1 + R() * 1.6:.1f}" fill="#fff" opacity="{.5 + R() * .5:.2f}"/>' for _ in range(int(80 * w / 1000))))
 
     # ---- title (anime finish: a game's title screen)
-    if title and skin == "anime":
-        f7, f4 = font("Bold"), font("Medium")
-        sz = min(h * .2, w * .112)
-        o.append(f'<path d="{f7.d(LOGIN, sz, w * .062, h * .4, ls=1)}" fill="{p["fg"] if dark else "#ffffff"}" opacity=".35" transform="translate(0 3)"/>' + f7.text(LOGIN, sz, w * .062, h * .4, p["ink"], "start", 1))
-        wname = {"clear": "CLEAR", "cloudy": "OVERCAST", "mist": "HAZE", "rain": "RAIN", "snow": "SNOW"}[weather]
-        lit_pct = round((1 - math.cos(2 * math.pi * MOON)) / 2 * 100)
-        sub = f"{config.CITY.upper()}  ·  {f'{moon_name().upper()} {lit_pct}%' if dark else 'DAWN'}" + (f"  ·  {wname} {WEATHER['temp']}°C" if WEATHER else "")
-        o.append(f'<rect x="{w * .064:.1f}" y="{h * .455:.1f}" width="34" height="2" fill="{p["acc"]}"/>' + f4.text(sub, min(11, 11 * (w * .86) / max(1, f4.width(sub, 11, 2.6))), w * .064, h * .455 + 22, p["ink"], "start", 2.6 * min(1, w / 700), 'opacity=".85"'))
-        for (x, y, sx, sy) in [(18, 18, 1, 1), (w - 18, 18, -1, 1), (18, h - 18, 1, -1), (w - 18, h - 18, -1, -1)]:
-            o.append(f'<path d="M{x} {y + sy * 18}V{y}H{x + sx * 18}" fill="none" stroke="{p["acc"]}" stroke-width="1.6"/>')
-        if w >= 600:
-            o.append(f4.text(config.COORDS, 9.5, w - 44, 37, p["mu"], "end", 2.4))
-            doy, ylen = TODAY.timetuple().tm_yday, TODAY.replace(month=12, day=31).timetuple().tm_yday
-            o.append(f4.text(f"DAY {doy} / {ylen}", 9.5, w - 44, 53, p["mu"], "end", 2.4)
-                     + f'<rect x="{w - 44 - 96}" y="60" width="96" height="2" rx="1" fill="{p["mu"]}" opacity=".35"/><rect x="{w - 44 - 96}" y="60" width="{96 * doy / ylen:.1f}" height="2" rx="1" fill="{p["acc"]}"/>')
-            # the scene's own legend: what its moving parts stand for today
-            notes = [("LIGHT ON" if COMMITTED_TODAY else "LIGHT OFF", "COMMITTED TODAY" if COMMITTED_TODAY else "NO COMMIT YET"),
-                     ("BOAT OUT" if STREAK >= 2 else "BOAT IN", f"{STREAK}-DAY STREAK" if STREAK >= 2 else "NO STREAK")]
-            x = 44
-            for key, val in notes:
-                o.append(f4.text(key, 8.8, x, h - 31, p["win"], "start", 1.8))
-                x += f4.width(key, 8.8, 1.8) + 7
-                o.append(f4.text(val, 8.8, x, h - 31, "#ffffff", "start", 1.8, 'opacity=".72"'))
-                x += f4.width(val, 8.8, 1.8) + 22
+    if lay:
+        t = ui.T[dark]
+        # a soft sky-coloured scrim so the name's tail and the meta line keep their contrast over snow / the orb
+        scol = p["sky"][0][1] if dark else mix(p["sky"][1][1], "#ffffff", .35)
+        sx1 = meta_end + 44                  # full strength to the measured end of the line, then eased out
+        sk = (meta_end + 6 - (L - 20)) / (sx1 - (L - 20))
+        defs.append(f'<linearGradient id="{pre}scr" gradientUnits="userSpaceOnUse" x1="{L - 20}" y1="0" x2="{sx1:.0f}" y2="0"><stop offset="0" stop-color="{scol}" stop-opacity="{.42 if dark else .5}"/><stop offset="{sk:.2f}" stop-color="{scol}" stop-opacity="{.36 if dark else .3}"/><stop offset="1" stop-color="{scol}" stop-opacity="0"/></linearGradient>'
+                    f'<filter id="{pre}scb" filterUnits="userSpaceOnUse" x="{L - 60}" y="{sy_ - 50:.0f}" width="{sx1 - L + 100:.0f}" height="{100 + 15 * len(lines)}"><feGaussianBlur stdDeviation="7"/></filter>')
+        o.append(f'<rect x="{L - 20}" y="{sy_ - 19:.1f}" width="{sx1 - L + 20:.0f}" height="{28 + 15 * (len(lines) - 1)}" rx="10" fill="url(#{pre}scr)" filter="url(#{pre}scb)"/>')
+        o.append(f'<path d="{f7.d(LOGIN, sz, L, ny, ls=1)}" fill="{p["fg"] if dark else "#ffffff"}" opacity=".35" transform="translate(0 3)"/>' + f7.text(LOGIN, sz, L, ny, p["ink"], "start", 1))
+        o.append(f'<rect x="{L + 2}" y="{ty:.1f}" width="34" height="2" fill="{p["acc"]}"/>')
+        for j, (ln, _) in enumerate(lines):
+            o.append(f4.text(ln, msz, L + 2, sy_ + j * 15, p["ink"], "start", 2.0, 'opacity=".9"'))
+        o += ui.corners(t, h, w)
+        if wide:
+            R_ = w - L
+            o.append(f4.text(config.COORDS, small, R_, 40, p["mu"], "end", 2.0))
+            o.append(f4.text(day_s, small, R_, 57, p["mu"], "end", 2.0)
+                     + f'<rect x="{R_ - 96}" y="65" width="96" height="2" rx="1" fill="{p["mu"]}" opacity=".35"/><rect x="{R_ - 96}" y="65" width="{96 * doy / ylen:.1f}" height="2" rx="1" fill="{p["acc"]}"/>')
+        if plate:                             # one UI plate under the legend, the same on shore and on water, with a gold hairline on top
+            px, py, pw, ph = plate
+            o.append(f'<path d="{ui.cham(px, py, pw, ph, 5, tr=False, bl=False)}" fill="{"#060918" if dark else "#1b2a55"}" opacity="{.5 if dark else .72}"/>'
+                     f'<rect x="{px + 5:.1f}" y="{py:.1f}" width="{pw - 5:.1f}" height="1" fill="{p["win"] if dark else "#ffd58a"}" opacity="{.4 if dark else .6}"/>')
+            for j, row in enumerate(rows):
+                x = L
+                for key, val in row:
+                    o.append(f4.text(key, csz, x, by0 + j * 14, p["win"] if dark else "#ffd58a", "start", cls))
+                    x += f4.width(key, csz, cls) + 7
+                    o.append(f4.text(val, csz, x, by0 + j * 14, "#ffffff", "start", cls, 'opacity=".9"'))
+                    x += f4.width(val, csz, cls) + gap
 
     style = (f".{pre}tw{{animation:{pre}tw 4s ease-in-out infinite}}@keyframes {pre}tw{{50%{{opacity:.05}}}}"
              f".{pre}gl{{animation:{pre}gl 3.6s ease-in-out infinite}}@keyframes {pre}gl{{50%{{opacity:.08}}}}"
@@ -218,7 +304,7 @@ def paint(skin: str, dark: bool, w: float, h: float, pre: str = "s", title: bool
              f".{pre}dr{{animation:{pre}dr 90s linear infinite alternate}}@keyframes {pre}dr{{from{{transform:translateX(-30px)}}to{{transform:translateX(50px)}}}}"
              f".{pre}ms{{animation:{pre}ms 40s ease-in-out infinite alternate}}@keyframes {pre}ms{{from{{transform:translateX(-30px)}}to{{transform:translateX(40px)}}}}"
              f".{pre}wn{{animation:{pre}wn 3s ease-in-out infinite}}@keyframes {pre}wn{{50%{{opacity:.14}}}}"
-             f".{pre}sm{{transform-box:fill-box;transform-origin:center;animation:{pre}sm 5s linear infinite}}@keyframes {pre}sm{{0%{{transform:translate(0,0) scale(.6);opacity:0}}15%{{opacity:.5}}100%{{transform:translate(-16px,-34px) scale(2.2);opacity:0}}}}"
+             f".{pre}sm{{animation:{pre}sm 7s ease-in-out infinite alternate}}@keyframes {pre}sm{{from{{transform:translate(1px,1px)}}to{{transform:translate(-2.5px,-2px)}}}}"
              f".{pre}bob{{animation:{pre}bob 4.6s ease-in-out infinite}}@keyframes {pre}bob{{50%{{transform:translateY(2px)}}}}"
              f".{pre}met{{animation:{pre}met 11s linear infinite;opacity:0}}@keyframes {pre}met{{0%{{transform:translate({w * .3:.0f}px,{h * .06:.0f}px);opacity:0}}2%{{opacity:1}}7%{{transform:translate({w * .46:.0f}px,{h * .24:.0f}px);opacity:0}}100%{{opacity:0}}}}"
              f".{pre}rn{{animation:{pre}rn 1.1s linear infinite}}@keyframes {pre}rn{{to{{transform:translateY({h * 2:.0f}px) skewX(-14deg)}}}}"
@@ -229,5 +315,5 @@ def paint(skin: str, dark: bool, w: float, h: float, pre: str = "s", title: bool
 def banner(skin: str, dark: bool, w: int = 1000, h: int = 330) -> str:
     defs, body, style = paint(skin, dark, w, h)
     rx = 16 if skin == "anime" else 20
-    rim = f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="{rx - .5}" fill="none" stroke="{"#ffffff" if dark else "#18203c"}" stroke-opacity="{.16 if dark else .12}"/>'
+    rim = ui.rim(ui.T[dark], dark, w, h, rx)
     return svg(w, h, f'<g clip-path="url(#sclip)">{body}</g>{rim}', style, defs + f'<clipPath id="sclip"><rect width="{w}" height="{h}" rx="{rx}"/></clipPath>')

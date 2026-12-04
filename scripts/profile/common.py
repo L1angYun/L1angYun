@@ -237,7 +237,7 @@ def font(weight: str) -> Font:
     return Font(weight)
 
 
-def fit(f: Font, text: str, size: float, max_w: float, ls: float = 0, min_size: float = 8.5):
+def fit(f: Font, text: str, size: float, max_w: float, ls: float = 0, min_size: float = 9.5):
     """Shrink (then ellipsize) a line so it never overflows its slot; returns (text, size)."""
     w = f.width(text, size, ls)
     if w <= max_w:
