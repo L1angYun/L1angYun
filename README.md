@@ -83,4 +83,4 @@
   <img src="./assets/v2/breaker.svg" width="100%" alt="Arcade: a self-playing brick breaker where every contribution day is a brick">
 </picture>
 
-<p align="center"><sub>Redrawn every morning · Typeface: MiSans</sub></p>
+<p align="center"><sub>Redrawn every 3 hours · Typeface: MiSans</sub></p>
