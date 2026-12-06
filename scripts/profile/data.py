@@ -83,7 +83,7 @@ def habits(login: str, since: str) -> dict:
 
 def collect(cache: Path) -> dict:
     cache.mkdir(parents=True, exist_ok=True)
-    stats = profile_stats.collect()
+    stats = profile_stats.collect(dt.timezone(dt.timedelta(hours=config.UTC_OFFSET)))
     avatar = cache / "avatar.png"
     try:
         url = stats.get("avatar_url") or f"https://github.com/{stats['login']}.png"

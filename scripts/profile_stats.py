@@ -136,7 +136,7 @@ def compute_streaks(series: list[tuple[str, int]]):
     return current, current_range, longest, longest_range
 
 
-def collect() -> dict:
+def collect(tz: timezone = timezone.utc) -> dict:
     user = http_json(f"https://api.github.com/users/{OWNER}")
     created_date = datetime.fromisoformat(user["created_at"].replace("Z", "+00:00")).date()
 
@@ -160,7 +160,7 @@ def collect() -> dict:
                 assets = list(items(f"{path}/releases/{release['id']}/assets"))
             downloads += sum(asset["download_count"] for asset in assets)
 
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(tz).date()
     year_start = today - timedelta(days=364)
     if TOKEN:
         daily = fetch_calendar_graphql(OWNER, year_start, today)
